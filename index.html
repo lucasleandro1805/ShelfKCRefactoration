@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shelf V2 — protótipo navegável</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=block">
+<style>
+  :root { --bg:#1d2221; --panel:#262c2b; --line:#3a4240; --txt:#e6ecea; --mut:#9fb0ac; --acc:#7FCAC1; --acc2:#EF8943; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--txt); font: 14px/20px Roboto, system-ui, sans-serif; }
+  .icon { font-family: "Material Symbols Rounded"; font-size: 20px; line-height: 1; font-variation-settings: "FILL" 0; }
+  button, select { font: inherit; color: inherit; }
+  .proto { display: grid; grid-template-rows: auto 1fr; height: 100%; }
+  .bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .bar .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; margin-right: 8px; }
+  .bar .brand small { color: var(--mut); font-weight: 400; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .seg button { border: 0; background: transparent; padding: 6px 12px; display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button.on { background: var(--acc); color: #012521; font-weight: 600; }
+  .seg.ver button.on[data-v="v1"] { background: #d9a36b; color: #2e1500; }
+  .seg.ver button.on[data-v="v2a"] { background: #a9c7f5; color: #0b2545; }
+  .grp { display: flex; align-items: center; gap: 6px; }
+  .grp label { color: var(--mut); font-size: 12px; }
+  select { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+  .body { display: grid; grid-template-columns: 260px 1fr 300px; min-height: 0; }
+  .side { border-right: 1px solid var(--line); overflow: auto; padding: 8px 0; }
+  .side h4 { margin: 14px 16px 6px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); }
+  .side button { display: flex; width: 100%; align-items: center; gap: 8px; border: 0; background: transparent; text-align: left; padding: 8px 16px; }
+  .side button:hover { background: #2c3332; }
+  .side button.on { background: #0e3f3a; color: var(--acc); font-weight: 600; }
+  .side .tags { margin-left: auto; display: flex; gap: 4px; }
+  .side .tag { font-size: 10px; padding: 0 5px; border-radius: 4px; background: #333b3a; color: var(--mut); }
+  .side .tag.img { background: #3d3326; color: #f3c38f; }
+  .stage { overflow: auto; display: flex; align-items: flex-start; justify-content: center; gap: 24px; padding: 16px 24px 24px; background: radial-gradient(circle at 50% 0, #263230, var(--bg) 60%); }
+  .device { background: #0b0d0d; border-radius: 28px; padding: 10px; box-shadow: 0 20px 60px rgba(0,0,0,.5), 0 0 0 1px #3a4240; flex: none; transform-origin: top left; }
+  .device.tablet { border-radius: 22px; }
+  .device.ref { box-shadow: 0 0 0 2px #d9a36b; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .col .lbl { font-size: 12px; color: var(--mut); }
+  [hidden] { display: none !important; }
+  .screen { border-radius: 18px; overflow: hidden; background: #fff; position: relative; }
+  .screen iframe { border: 0; width: 100%; height: 100%; display: block; }
+  .screen img { width: 100%; height: 100%; object-fit: contain; background: #111; display: block; }
+  .placeholder { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; padding: 24px; background: #f3f5f4; color: #3e4846; }
+  .placeholder .icon { font-size: 40px; color: #8a9794; }
+  .placeholder code { background: #e2e8e6; padding: 2px 6px; border-radius: 4px; font-size: 12px; word-break: break-word; }
+  .info { border-left: 1px solid var(--line); overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .info h3 { margin: 0; font-size: 18px; }
+  .info .k { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--mut); margin-bottom: 4px; }
+  .info code { font-size: 12px; color: #cfe; word-break: break-word; }
+  .info ul { margin: 0; padding-left: 18px; color: #d7dfdd; }
+  .info li { margin-bottom: 6px; }
+  .states { display: flex; flex-wrap: wrap; gap: 6px; }
+  .states button { border: 1px solid var(--line); background: transparent; border-radius: 8px; padding: 4px 10px; font-size: 12px; }
+  .states button.on { background: var(--acc2); border-color: var(--acc2); color: #2e1500; font-weight: 600; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #e6ecea; color: #1d2221; padding: 10px 16px; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.4); opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.on { opacity: 1; }
+  .dim { color: var(--mut); font-size: 12px; }
+  .info .inv-var, .inv-var { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+  .inv-var li { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 12px; line-height: 16px; display: flex; flex-direction: column; gap: 2px; }
+  .inv-var li.on { border-color: var(--acc2); }
+  .inv-var li span { color: var(--mut); }
+  @media (max-width: 1200px) { .body { grid-template-columns: 220px 1fr; } .info { display: none; } }
+  @media (max-width: 760px) { .body { grid-template-columns: 1fr; } .side { display: none; } }
+</style>
+</head>
+<body>
+<div class="proto">
+  <div class="bar">
+    <div class="brand"><span class="icon" style="color:var(--acc)">phone_android</span>Shelf V2 <small>protótipo</small></div>
+    <div class="seg ver" id="ver" role="group" aria-label="Versão">
+      <button data-v="v1">v1 (antigo)</button><button data-v="v2a">v2 atual</button><button data-v="novo">v2 novo</button>
+    </div>
+    <div class="grp"><label>Estado</label><select id="state"></select></div>
+    <div class="grp"><label>Aparelho</label>
+      <select id="dev">
+        <option value="320x480">4" · 320×480</option>
+        <option value="360x640" selected>Telefone · 360×640</option>
+        <option value="412x915">Telefone grande · 412×915</option>
+        <option value="600x840">Dobrável · 600×840</option>
+        <option value="840x1200">Tablet · 840×1200</option>
+        <option value="1200x840">Tablet deitado · 1200×840</option>
+      </select></div>
+    <div class="seg" id="theme"><button data-t="light"><span class="icon">light_mode</span></button><button data-t="dark"><span class="icon">dark_mode</span></button></div>
+    <div class="seg" id="brand"><button data-b="pricefy">Pricefy</button><button data-b="shelf">Shelf</button></div>
+    <div class="grp"><label>Impressora</label>
+      <select id="printer"><option value="ok">Pronta</option><option value="warn">Sem papel</option><option value="off">Desconectada</option></select></div>
+    <div class="grp"><label>Captura real</label><div class="seg" id="cmp"><button data-c="1">Ao lado</button><button data-c="0">Ocultar</button></div></div>
+    <div class="grp"><label>Zoom</label><select id="zoom"><option value="fit">Ajustar</option><option value="1">100%</option><option value="0.75">75%</option></select></div>
+  </div>
+  <div class="body">
+    <nav class="side" id="side"></nav>
+    <div class="stage" id="stage">
+      <div class="col"><div class="lbl" id="devlabel"></div><div class="device" id="device"><div class="screen" id="screen"></div></div></div>
+      <div class="col"><div class="lbl" id="reflabel">captura real do app</div><div class="device ref" id="refdev"><div class="screen" id="refscreen"></div></div></div>
+    </div>
+    <aside class="info" id="info"></aside>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="js/mock.js?v=3"></script>
+<script src="js/ui.js?v=3"></script>
+<script src="js/screens.js?v=3"></script>
+<script src="js/screens-v1.js?v=3"></script>
+<script src="js/screens-novo-cartazes.js?v=3"></script>
+<script src="js/novo/a.js?v=3"></script>
+<script src="js/novo/b.js?v=3"></script>
+<script src="js/novo/c.js?v=3"></script>
+<script src="js/novo/d.js?v=3"></script>
+<script src="js/screens-v2a.js?v=3"></script>
+<script src="js/inventory.js?v=3"></script>
+<script src="js/gen-layouts.js?v=3"></script>
+<script src="js/inventory-stubs.js?v=3"></script>
+<script>
+  const REG = window.REG, L = window.STATE_LABELS;
+  const VER_NAME = { v1: "v1", v2a: "v2 atual", novo: "v2 novo" };
+  // Tela equivalente quando a versão é trocada e o id não existe na outra.
+  const EQUIV = { leitorCartaz: "buscaCartaz", cartazFundo: "cartazFormato", imprimirFormato: "loteImprimir", configImpressao: "loteImprimir", loteFormato: "loteImprimir", menu: "atividades", mais: "atividades", bandeira: "perfil", buscarImpressoras: "impressoras", impressoraManual: "impressoras", splash: "login", semInternet: "atividades" };
+  const st = Object.assign({ screen: "login", state: "conteudo", ver: "v1", dev: "360x640", theme: "light", brand: "pricefy", printer: "ok", zoom: "fit", cmp: "1", from: "" },
+    Object.fromEntries(new URLSearchParams(location.hash.slice(1))));
+  const $ = (id) => document.getElementById(id);
+  const stack = [];
+  const list = () => REG[st.ver] || REG.novo;
+  const find = (id, v = st.ver) => (REG[v] || []).find((x) => x.id === id);
+  const statesOf = (s) => s.states || ["conteudo"];
+
+  function save() { location.replace("#" + new URLSearchParams(st).toString()); }
+  function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 2400); }
+
+  function side() {
+    const groups = {};
+    list().forEach((s) => (groups[s.group] = groups[s.group] || []).push(s));
+    $("side").innerHTML = `<div class="dim" style="padding:4px 16px 0">Telas do ${VER_NAME[st.ver]}</div>` + Object.entries(groups).map(([g, l]) => `<h4>${g}</h4>` + l.map((s) =>
+      `<button class="${s.id === st.screen ? "on" : ""}" data-s="${s.id}">${s.title}<span class="tags">${s.stub ? '<span class="tag" title="Ainda não reproduzida">a fazer</span>' : s.fromXml ? '<span class="tag" title="Desenhada a partir do layout XML real">xml</span>' : ""}${s.ref ? '<span class="tag img" title="Tem captura real para comparar">foto</span>' : ""}</span></button>`).join("")).join("");
+  }
+
+  function info(s) {
+    const states = statesOf(s).map((k) => `<button class="${k === st.state ? "on" : ""}" data-st="${k}">${L[k] || k}</button>`).join("");
+    const eq = ["v1", "v2a", "novo"].map((v) => { const x = find(s.id, v) || find(EQUIV[s.id], v); return `<div><div class="k">${VER_NAME[v]}</div><code>${x ? x.cls || "—" : "não existe"}</code></div>`; }).join("");
+    $("info").innerHTML = `<h3>${s.title}</h3>
+      <div><div class="k">Estado</div><div class="states">${states}</div></div>
+      ${eq}
+      ${s.inv && window.INV_VARIANTS && window.INV_VARIANTS(s.inv, st.state) ? `<div><div class="k">Variações no app (código)</div>${window.INV_VARIANTS(s.inv, st.state)}</div>` : ""}
+      ${s.gen && s.gen.targets && s.gen.targets.length ? `<div><div class="k">Esta tela abre</div><div class="states">${s.gen.targets.map((t) => `<button data-open="${t.id}">${t.title}</button>`).join("")}</div></div>` : ""}
+      ${s.inv && s.inv.layout ? `<div><div class="k">Layout</div><code>${s.inv.layout}</code></div>` : ""}
+      ${s.notes ? `<div><div class="k">${st.ver === "novo" ? "O que muda no v2 novo" : "Notas"}</div><ul>${s.notes.map((n) => `<li>${n}</li>`).join("")}</ul></div>` : ""}
+      <div class="dim">Navegue clicando dentro do aparelho, como no app. Os dados são de exemplo (js/mock.js) e iguais nas três versões.</div>`;
+  }
+
+  function fit() {
+    const [w, h] = st.dev.split("x").map(Number);
+    const stage = $("stage"), refOn = !$("refdev").parentElement.hidden;
+    $("screen").style.width = w + "px"; $("screen").style.height = h + "px";
+    $("refscreen").style.width = w + "px"; $("refscreen").style.height = h + "px";
+    let z = st.zoom === "fit" ? Math.min(1, (stage.clientWidth - 48 - (refOn ? 24 : 0)) / ((w + 20) * (refOn ? 2 : 1)), (stage.clientHeight - 72) / (h + 20)) : Number(st.zoom);
+    ["device", "refdev"].forEach((id) => { const d = $(id); d.classList.toggle("tablet", w >= 600); d.style.transform = `scale(${z})`; d.style.marginBottom = `${-(h + 20) * (1 - z)}px`; d.style.marginRight = `${-(w + 20) * (1 - z)}px`; });
+  }
+
+  function render() {
+    let s = find(st.screen) || find(EQUIV[st.screen]) || list()[0];
+    st.screen = s.id;
+    if (!statesOf(s).includes(st.state)) st.state = statesOf(s)[0];
+    document.querySelectorAll("#ver button").forEach((b) => b.classList.toggle("on", b.dataset.v === st.ver));
+    document.querySelectorAll("#theme button").forEach((b) => b.classList.toggle("on", b.dataset.t === st.theme));
+    document.querySelectorAll("#brand button").forEach((b) => b.classList.toggle("on", b.dataset.b === st.brand));
+    document.querySelectorAll("#cmp button").forEach((b) => b.classList.toggle("on", b.dataset.c === st.cmp));
+    $("state").innerHTML = statesOf(s).map((k) => `<option value="${k}" ${k === st.state ? "selected" : ""}>${L[k] || k}</option>`).join("");
+    $("state").disabled = statesOf(s).length < 2;
+    $("theme").style.opacity = st.ver === "novo" ? 1 : .4;
+    $("dev").value = st.dev; $("printer").value = st.printer; $("zoom").value = st.zoom;
+    side(); info(s);
+    const hash = new URLSearchParams({ ver: st.ver, screen: s.id, state: st.state, theme: st.ver === "novo" ? st.theme : "light", brand: st.brand, printer: st.printer, from: st.from }).toString();
+    let f = $("screen").querySelector("iframe");
+    if (!f) { f = document.createElement("iframe"); f.title = "App"; $("screen").appendChild(f); f.src = "app.html?t=" + Date.now() + "#" + hash; }
+    else f.contentWindow.location.hash = hash;
+    // Captura real ao lado (quando existe) para comparar com a reprodução
+    // A coluna fica fixa (o aparelho não pula de lugar entre telas com e sem captura)
+    $("refdev").parentElement.hidden = st.cmp !== "1";
+    $("refscreen").innerHTML = s.ref ? `<img src="${s.ref}" alt="Captura real">`
+      : `<div class="placeholder"><span class="icon">image_not_supported</span><strong>Sem captura desta tela</strong><div>Para comparar, tire um print no emulador e salve em assets/${st.ver === "v1" ? "v1" : "v2-atual"}/.</div></div>`;
+    $("devlabel").textContent = `${VER_NAME[st.ver]} · reprodução navegável`;
+    fit(); save();
+  }
+
+  function go(id) {
+    if (id === "back") { id = stack.pop() || (st.ver === "v1" ? "atividades" : "atividades"); st.from = ""; }
+    else if (!find(id)) return toast("Esta tela ainda não existe nesta versão do protótipo.");
+    else { if (!["menu", "mais", "loja"].includes(st.screen)) stack.push(st.screen); st.from = (id === "menu" || id === "mais" || id === "loja") ? (st.screen === "menu" || st.screen === "mais" ? st.from : st.screen) : ""; }
+    st.screen = id; st.state = "conteudo"; render();
+  }
+
+  $("ver").onclick = (e) => { const b = e.target.closest("button"); if (b) { st.ver = b.dataset.v; stack.length = 0; st.from = ""; render(); } };
+  $("theme").onclick = (e) => { const b = e.target.closest("button"); if (b) { st.theme = b.dataset.t; render(); } };
+  $("brand").onclick = (e) => { const b = e.target.closest("button"); if (b) { st.brand = b.dataset.b; render(); } };
+  $("cmp").onclick = (e) => { const b = e.target.closest("button"); if (b) { st.cmp = b.dataset.c; render(); } };
+  $("state").onchange = (e) => { st.state = e.target.value; render(); };
+  $("dev").onchange = (e) => { st.dev = e.target.value; render(); };
+  $("printer").onchange = (e) => { st.printer = e.target.value; render(); };
+  $("zoom").onchange = (e) => { st.zoom = e.target.value; render(); };
+  $("side").onclick = (e) => { const b = e.target.closest("button[data-s]"); if (b) { stack.push(st.screen); st.screen = b.dataset.s; st.state = "conteudo"; st.from = ""; render(); } };
+  $("info").onclick = (e) => { const o = e.target.closest("button[data-open]"); if (o) return go(o.dataset.open); const b = e.target.closest("button[data-st]"); if (b) { st.state = b.dataset.st; render(); } };
+  window.addEventListener("message", (e) => { if (e.data?.type === "go") go(e.data.screen); if (e.data?.type === "toast") toast(e.data.text); if (e.data?.type === "state") { const s = find(st.screen); if (s && statesOf(s).includes(e.data.state)) { st.state = e.data.state; render(); } } });
+  window.addEventListener("resize", fit);
+  render();
+</script>
+</body>
+</html>

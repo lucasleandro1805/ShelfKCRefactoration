@@ -1,0 +1,161 @@
+/*
+ * Shelf V2 — tokens do design system (fonte única de estilo).
+ * Estes nomes viram o tema do Compose (`ShelfTheme`): cores M3, tipografia, espaçamento e formas.
+ * Marca: verde Pricefy/Shelf (#0B877D) e laranja de destaque (#EF8943), Roboto.
+ * O primário em tema claro usa o tom 400 (#047C73) para texto branco passar em contraste AA (5:1).
+ */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Marca */
+  --brand-green: #0B877D;
+  --brand-orange: #EF8943;
+
+  /* Primário (verde) */
+  --primary: #047C73;
+  --on-primary: #FFFFFF;
+  --primary-container: #BAE5DF;
+  --on-primary-container: #012521;
+  --primary-fixed-dim: #7FCAC1;
+
+  /* Secundário (laranja) — destaques, preço, "novo" */
+  --secondary: #A1490A;
+  --on-secondary: #FFFFFF;
+  --secondary-container: #FDE8CD;
+  --on-secondary-container: #2E1500;
+
+  /* Terciário (azul) — informação, lotes, impressão */
+  --tertiary: #2F5F9E;
+  --on-tertiary: #FFFFFF;
+  --tertiary-container: #DCE8FA;
+  --on-tertiary-container: #0B2545;
+
+  /* Estados */
+  --error: #A31F29;
+  --on-error: #FFFFFF;
+  --error-container: #FAD4D7;
+  --on-error-container: #52000D;
+  --warning: #8A5507;
+  --warning-container: #FCF4DB;
+  --on-warning-container: #4A2F03;
+  --success: #047C73;
+  --success-container: #D9F2EE;
+  --on-success-container: #012521;
+
+  /* Superfícies */
+  --background: #F6F8F7;
+  --surface: #F6F8F7;
+  --surface-container-lowest: #FFFFFF;
+  --surface-container-low: #F1F4F3;
+  --surface-container: #EBEFEE;
+  --surface-container-high: #E4E9E8;
+  --surface-container-highest: #DDE3E2;
+  --on-surface: #171D1C;
+  --on-surface-variant: #46524F;
+  --outline: #73807D;
+  --outline-variant: #C4CECB;
+  --inverse-surface: #2B3231;
+  --inverse-on-surface: #ECF2F0;
+  --inverse-primary: #7FCAC1;
+  --scrim: rgba(0, 0, 0, 0.32);
+
+  --elevation-1: 0 1px 2px rgba(16, 24, 23, 0.10), 0 1px 3px 1px rgba(16, 24, 23, 0.06);
+  --elevation-2: 0 1px 2px rgba(16, 24, 23, 0.12), 0 2px 6px 2px rgba(16, 24, 23, 0.08);
+  --elevation-3: 0 4px 8px 3px rgba(16, 24, 23, 0.10), 0 1px 3px rgba(16, 24, 23, 0.14);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --primary: #7FCAC1;
+  --on-primary: #012521;
+  --primary-container: #03605A;
+  --on-primary-container: #BAE5DF;
+  --primary-fixed-dim: #4DB3A9;
+
+  --secondary: #F7B279;
+  --on-secondary: #2E1500;
+  --secondary-container: #7A3800;
+  --on-secondary-container: #FDE8CD;
+
+  --tertiary: #A9C7F5;
+  --on-tertiary: #0B2545;
+  --tertiary-container: #1F4677;
+  --on-tertiary-container: #DCE8FA;
+
+  --error: #F3A9AE;
+  --on-error: #52000D;
+  --error-container: #780F19;
+  --on-error-container: #FAD4D7;
+  --warning: #F8C987;
+  --warning-container: #5A3A06;
+  --on-warning-container: #FCF4DB;
+  --success: #7FCAC1;
+  --success-container: #0E3F3A;
+  --on-success-container: #BAE5DF;
+
+  --background: #0E1413;
+  --surface: #0E1413;
+  --surface-container-lowest: #091010;
+  --surface-container-low: #161D1C;
+  --surface-container: #1A2120;
+  --surface-container-high: #242B2A;
+  --surface-container-highest: #2F3635;
+  --on-surface: #DEE4E2;
+  --on-surface-variant: #BEC9C6;
+  --outline: #889390;
+  --outline-variant: #3F4947;
+  --inverse-surface: #DEE4E2;
+  --inverse-on-surface: #2B3231;
+  --inverse-primary: #047C73;
+  --scrim: rgba(0, 0, 0, 0.56);
+
+  --elevation-1: 0 1px 2px rgba(0, 0, 0, 0.40), 0 1px 3px 1px rgba(0, 0, 0, 0.24);
+  --elevation-2: 0 1px 2px rgba(0, 0, 0, 0.40), 0 2px 6px 2px rgba(0, 0, 0, 0.28);
+  --elevation-3: 0 4px 8px 3px rgba(0, 0, 0, 0.32), 0 1px 3px rgba(0, 0, 0, 0.40);
+}
+
+:root {
+  /* Tipografia — escala Material 3 com Roboto */
+  --font: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display-s: 500 36px/44px var(--font);
+  --headline-l: 500 32px/40px var(--font);
+  --headline-m: 500 28px/36px var(--font);
+  --headline-s: 500 24px/32px var(--font);
+  --title-l: 500 22px/28px var(--font);
+  --title-m: 500 16px/24px var(--font);
+  --title-s: 500 14px/20px var(--font);
+  --body-l: 400 16px/24px var(--font);
+  --body-m: 400 14px/20px var(--font);
+  --body-s: 400 12px/16px var(--font);
+  --label-l: 500 14px/20px var(--font);
+  --label-m: 500 12px/16px var(--font);
+  --label-s: 500 11px/16px var(--font);
+  --num-l: 600 32px/36px var(--font); /* contadores e preços */
+
+  /* Espaçamento (escala 4/8/12/16/24/32) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+
+  /* Formas */
+  --r-xs: 4px;
+  --r-s: 8px;
+  --r-m: 12px;
+  --r-l: 16px;
+  --r-xl: 28px;
+  --r-full: 999px;
+
+  /* Toque mínimo e tamanhos */
+  --touch: 48px;
+  --topbar-h: 64px;
+  --navbar-h: 80px;
+  --rail-w: 88px;
+
+  --motion: 200ms cubic-bezier(0.2, 0, 0, 1);
+}

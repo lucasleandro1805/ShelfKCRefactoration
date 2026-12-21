@@ -1,0 +1,387 @@
+/*
+ * Shelf V2 — telas do protótipo.
+ * Cada tela: id, grupo, título, estados suportados, referência do v1 e do v2 atual (captura ou classe),
+ * e render(ctx) com o redesenho ("v2 novo").
+ */
+(function () {
+  const { ic, topBar, scaffold, byState, sectionHead, metricCard, listItem, emptyState, offlineState, printerAction } = window.UI;
+  const S = [];
+  const add = (s) => S.push(s);
+  const ALL = ["conteudo", "carregando", "vazio", "erro", "offline"];
+
+  /* ===================== Acesso ===================== */
+
+  add({
+    id: "splash", group: "Acesso", title: "Abertura",
+    states: ["conteudo", "atualizando"],
+    v1: { cls: "view/login/SplashActivity" },
+    v2atual: { cls: "v2.pricefy.ui.activities.splash.SplashActivity" },
+    render: (ctx) => `<div class="app no-nav"><main class="main" style="display:grid;place-items:center;background:var(--primary-container)">
+      <div class="col" style="align-items:center;gap:20px;text-align:center;padding:24px">
+        <img src="assets/brand/ic_logo_pricefy.svg" alt="" style="width:88px">
+        <div class="t-title-l" style="color:var(--on-primary-container)">${ctx.brandName}</div>
+        ${ctx.state === "atualizando"
+          ? `<div class="col" style="align-items:center;gap:8px;max-width:280px"><div class="t-title-s" style="color:var(--on-primary-container)">Atualizando seus dados</div>
+             <div class="t-body-s" style="color:var(--on-primary-container)">Isso acontece uma vez só depois da atualização do app. Não feche o aplicativo.</div>
+             <div style="width:220px;height:6px;border-radius:3px;background:var(--surface-container-lowest);overflow:hidden"><div style="width:62%;height:100%;background:var(--primary)"></div></div>
+             <div class="t-body-s" style="color:var(--on-primary-container)">Cartazes e etiquetas · 62%</div></div>`
+          : `<div class="spinner"></div>`}
+      </div></main></div>`,
+    notes: ["O estado \"Atualizando seus dados\" é a conversão única dos dados do app antigo (LegacyDataImporter)."],
+  });
+
+  add({
+    id: "login", group: "Acesso", title: "Login",
+    states: ["conteudo", "carregando", "erro", "offline", "sessaoExpirada"],
+    v1: { img: "assets/v1/login.png", cls: "view/login/LoginActivity" },
+    v2atual: { img: "assets/v2-atual/login.png", cls: "v2.pricefy.ui.activities.login.LoginActivity" },
+    render: (ctx) => {
+      const err = ctx.state === "erro";
+      const loading = ctx.state === "carregando";
+      const banner = ctx.state === "sessaoExpirada"
+        ? `<div class="notice info">${ic("lock_clock")}<div class="txt"><div class="t1">Sua sessão expirou</div><div class="t2">Por segurança, entre novamente para continuar de onde parou.</div></div></div>`
+        : ctx.state === "offline"
+        ? `<div class="notice error">${ic("wifi_off")}<div class="txt"><div class="t1">Sem internet</div><div class="t2">Conecte-se ao Wi-Fi ou aos dados móveis para entrar.</div></div></div>`
+        : "";
+      return `<div class="app no-nav"><main class="main login">
+        <div class="login-wrap">
+          <div class="login-hero">
+            <div class="row" style="justify-content:space-between">
+              <img src="assets/brand/ic_logo_pricefy_horizontal.svg" alt="${ctx.brandName}" class="logo-light" style="height:36px">
+              <button class="chip" data-go="ambiente">${ic("dns", "s18")}Produção${ic("expand_more", "s18")}</button>
+            </div>
+            <div class="login-title">Bem-vindo de volta</div>
+            <div class="muted">Entre com seu e-mail e senha para acessar sua loja.</div>
+          </div>
+          <div class="col" style="gap:16px">
+            ${banner}
+            <div class="field ${err ? "error" : ""}"><div class="box">${ic("person")}<input value="hml@shelf.com.br" aria-label="E-mail"></div><label class="floating">E-mail</label></div>
+            <div class="field ${err ? "error" : ""}"><div class="box">${ic("lock")}<input type="password" value="12345678" aria-label="Senha">${ic("visibility")}</div><label class="floating">Senha</label>
+              ${err ? `<div class="support">${ic("error", "s18")} E-mail ou senha incorretos. Confira e tente de novo.</div>` : ""}</div>
+            <button class="btn filled lg block" data-go="loja" ${ctx.state === "offline" ? "disabled" : ""}>${loading ? `<span class="spinner" style="width:20px;height:20px;border-width:3px;border-color:rgba(255,255,255,.4);border-top-color:#fff"></span>Entrando…` : "Entrar"}</button>
+            <button class="btn text" style="align-self:center">Esqueci minha senha</button>
+          </div>
+          <div class="t-body-s muted" style="text-align:center;margin-top:auto">Versão 4.0.0 · Ambiente: Produção</div>
+        </div></main></div>`;
+    },
+    notes: [
+      "O ambiente sai de um link no rodapé (v1) ou de um botão solto (v2) e vira um seletor visível ao lado da marca, sempre mostrando onde o usuário vai entrar.",
+      "Erro de senha aparece no próprio campo; sem internet, o botão fica desabilitado e o motivo aparece acima.",
+      "Em tablet, a marca fica à esquerda e o formulário à direita.",
+    ],
+  });
+
+  add({
+    id: "ambiente", group: "Acesso", title: "Escolha de ambiente",
+    states: ["conteudo", "erro"],
+    v1: { img: "assets/v1/ambiente.png", cls: "SelectServerActivity" },
+    v2atual: { img: "assets/v2-atual/ambiente.png", cls: "v2.pricefy.ui.activities.login.SelectServerActivity" },
+    render: (ctx) => {
+      const err = ctx.state === "erro";
+      const login = window.SCREENS_BY_ID.login.render({ ...ctx, state: "conteudo" });
+      return login.replace("</main>", `<div class="overlay"><div class="sheet" role="dialog" aria-label="Ambiente de acesso">
+        <div class="handle"></div>
+        <div class="sheet-title">Ambiente de acesso</div>
+        <div class="sheet-body">
+          <div class="muted">O ambiente define em qual servidor você entra. Cada um tem seus próprios dados. Se não souber qual usar, fale com o administrador da sua loja.</div>
+          <div class="list">
+            ${listItem({ icon: "radio_button_checked", t1: "Produção", t2: "Ambiente padrão", trail: ic("check"), accent: true, selected: true, go: "back" })}
+            ${listItem({ icon: "radio_button_unchecked", t1: "Homologação", t2: "Testes da sua empresa", go: "back", toast: "Ambiente: Homologação" })}
+          </div>
+          <div class="field ${err ? "error" : ""}"><div class="box">${ic("dns")}<input placeholder="Outro ambiente (nome)" value="${err ? "loja-teste" : ""}" aria-label="Nome do ambiente"></div>
+            ${err ? `<div class="support">Ambiente "loja-teste" não encontrado. Confira o nome com o administrador.</div>` : ""}</div>
+          <button class="btn filled lg block" data-go="login">Confirmar</button>
+        </div></div></div></main>`);
+    },
+  });
+
+  add({
+    id: "loja", group: "Acesso", title: "Escolha de loja",
+    states: ["conteudo", "carregando", "vazio", "erro", "offline"],
+    v1: { cls: "view/StoreFooterActivity · seleção de loja após o login" },
+    v2atual: { cls: "Perfil → Trocar loja" },
+    render: (ctx) => {
+      const stores = [
+        ["01", "Loja 01", "Av. Paulista, 1000 · São Paulo"],
+        ["02", "Doutor Silvio de Campos", "R. Dr. Silvio de Campos, 210 · Sorocaba"],
+        ["07", "Centro", "R. XV de Novembro, 55 · Curitiba"],
+        ["12", "Shopping Norte", "Av. Otaviano Alves de Lima, 4400"],
+        ["18", "Atacado Leste", "Rod. Pres. Dutra, km 210"],
+      ];
+      const body = `<div class="content">
+        <div class="search">${ic("search")}<input placeholder="Buscar por nome, código ou cidade"></div>
+        ${sectionHead("Recentes")}
+        <div class="list">${listItem({ tile: "storefront", tone: "", t1: "02 · Doutor Silvio de Campos", t2: "Última usada hoje", go: "atividades" })}</div>
+        ${sectionHead("Todas as lojas", "5 lojas da bandeira Shelf")}
+        <div class="list">${stores.map(([c, n, a]) => listItem({ tile: "store", tone: "neutral", t1: `${c} · ${n}`, t2: a, go: "atividades" })).join("")}</div>
+      </div>`;
+      return scaffold(ctx, {
+        top: topBar(ctx, { title: "Escolha a loja", subtitle: "Bandeira Shelf", back: "login" }),
+        body: byState(ctx, body, { loading: "list", empty: emptyState({ icon: "store", title: "Nenhuma loja liberada", text: "Seu usuário ainda não tem acesso a lojas. Peça liberação ao administrador." }) }),
+      });
+    },
+  });
+
+  /* ===================== Início ===================== */
+
+  add({
+    id: "atividades", group: "Início", title: "Atividades",
+    states: ALL,
+    v1: { cls: "view/menus/dashboard/DashboardActivity (menu em grade)" },
+    v2atual: { img: "assets/v2-atual/atividades.png", cls: "v2.pricefy.ui.activities.MenuActivity · aba Atividades" },
+    render: (ctx) => {
+      const items = [
+        ["Rebaixa de preço", "12 produtos · Corredor 4", "Hoje, 18h", "warn", "Atrasa em 2h", "trending_down", "secondary", "rebaixas"],
+        ["Lote de cartazes \"Ofertas de fim de semana\"", "38 cartazes para imprimir", "Amanhã", "info", "Lote", "request_quote", "tertiary"],
+        ["Comunicado: troca de gôndola", "Leia e confirme", "Sex., 20/12", "neutral", "Comunicado", "campaign", ""],
+      ];
+      const list = `<div class="list">${items.map(([t, d, when, st, stl, icon, tone, go]) =>
+        listItem({ tile: icon, tone, t1: t, t2: d, t3: `<span class="row" style="gap:8px;margin-top:4px"><span class="status ${st}">${stl}</span>${when}</span>`, go: go || "" })).join("")}</div>`;
+      const body = `<div class="tabs"><button class="tab on">Pendentes <span class="count">3</span></button><button class="tab">Concluídas</button></div>
+        <div class="content">
+          <div class="grid-2 wide-4">
+            ${metricCard({ value: 3, label: "Pendentes", desc: "Para hoje e amanhã", icon: "pending_actions", tone: "secondary", go: "atividadesLista" })}
+            ${metricCard({ value: 14, label: "Concluídas", desc: "Nos últimos 7 dias", icon: "task_alt", tone: "", go: "atividadesLista" })}
+          </div>
+          ${sectionHead("Para fazer", "Ordenadas por prazo")}
+          ${list}
+        </div>`;
+      return scaffold(ctx, {
+        top: topBar(ctx, { kind: "home", title: "Atividades" }),
+        nav: "atividades",
+        body: byState(ctx, body, {
+          offlineCached: true,
+          empty: `<div class="tabs"><button class="tab on">Pendentes</button><button class="tab">Concluídas</button></div>` +
+            emptyState({ icon: "task_alt", title: "Tudo em dia", text: "Você não tem atividades pendentes. Quando a central enviar uma nova tarefa, ela aparece aqui." }),
+        }),
+      });
+    },
+    notes: ["Sem internet com dados já carregados: mostra a lista salva com a faixa de aviso no topo, em vez de trocar a tela inteira."],
+  });
+
+  add({
+    id: "cartazes", group: "Início", title: "Cartazes",
+    states: ALL,
+    v1: { img: "assets/v1/cartazes.png", cls: "view/menus/posterSeparate/PosterMainActivity" },
+    v2atual: { img: "assets/v2-atual/cartazes.png", cls: "v2.pricefy.ui.features.poster (aba Cartazes)" },
+    render: (ctx) => {
+      const recent = [
+        ["Arroz Tio João 5kg", "Oferta · A4 · R$ 24,90", "Hoje, 10:42"],
+        ["Ofertas de fim de semana", "Lote · 38 cartazes", "Ontem"],
+        ["Cerveja Heineken 350ml", "Leve 3 pague 2 · A5", "16/12"],
+      ];
+      const body = `<div class="content pad-fab">
+        ${sectionHead("Gerenciar", "Cartazes já criados")}
+        <div class="grid-2">
+          ${metricCard({ value: 0, label: "Avulsos", desc: "Cartazes criados um a um", icon: "description", go: "" })}
+          ${metricCard({ value: 3, label: "Lotes", desc: "Grupos para impressão", icon: "print", go: "" })}
+        </div>
+        ${sectionHead("Recentes", null, `<button class="btn text">Ver todos</button>`)}
+        <div class="list">${recent.map(([t, d, w]) => listItem({ tile: "request_quote", tone: "secondary", t1: t, t2: d, t3: w, go: "" })).join("")}</div>
+      </div>`;
+      return scaffold(ctx, {
+        top: topBar(ctx, { kind: "home", title: "Cartazes", printer: true }),
+        nav: "cartazes",
+        fab: { label: "Novo cartaz", icon: "add", go: "buscaCartaz", needsNet: true },
+        body: byState(ctx, body, { offlineCached: true, empty: emptyState({ icon: "request_quote", title: "Nenhum cartaz ainda", text: "Crie o primeiro cartaz buscando um produto pelo nome ou pelo código de barras.", action: "Novo cartaz" }) }),
+      });
+    },
+  });
+
+  add({
+    id: "etiquetas", group: "Início", title: "Etiquetas",
+    states: [...ALL, "semImpressora"],
+    v1: { img: "assets/v1/etiquetas.png", cls: "view/menus/tags (SearchTagActivity e afins)" },
+    v2atual: { img: "assets/v2-atual/etiquetas.png", cls: "v2.pricefy.ui.features.tags (aba Etiquetas)" },
+    render: (ctx) => {
+      const noPrinter = ctx.state === "semImpressora" || ctx.printer === "off";
+      const c = { ...ctx, printer: ctx.state === "semImpressora" ? "off" : ctx.printer };
+      const body = `<div class="content pad-fab">
+        ${sectionHead("Gerenciar", "Etiquetas já criadas")}
+        <div class="grid-2">
+          ${metricCard({ value: 0, label: "Avulsas", desc: "Etiquetas criadas uma a uma", icon: "sell", go: "" })}
+          ${metricCard({ value: 2, label: "Lotes", desc: "Grupos para impressão", icon: "inventory_2", go: "" })}
+        </div>
+        <div class="list">${listItem({ tile: "fact_check", t1: "Auditoria de etiquetas", t2: "Confira se o preço da gôndola está certo", go: "" })}</div>
+        ${sectionHead("Térmica", "Imprima na hora pela impressora portátil")}
+        ${noPrinter ? `<div class="notice">${ic("print_disabled")}<div class="txt"><div class="t1">Nenhuma impressora conectada</div><div class="t2">Conecte uma impressora portátil para criar e auditar etiquetas térmicas.</div>
+          <div class="act"><button class="btn filled" data-go="impressoras">${ic("bluetooth")}Conectar impressora</button></div></div></div>` : ""}
+        <div class="list">
+          ${listItem({ tile: "print", t1: "Criar etiqueta térmica", t2: "Leia o produto e imprima", go: noPrinter ? undefined : "" })}
+          ${listItem({ tile: "price_check", t1: "Auditoria térmica", t2: "Valide o preço e imprima a correção", go: noPrinter ? undefined : "" })}
+        </div>
+      </div>`;
+      return scaffold(c, {
+        top: topBar(c, { kind: "home", title: "Etiquetas", printer: true }),
+        nav: "etiquetas",
+        fab: { label: "Nova etiqueta", icon: "add", go: "" },
+        body: ctx.state === "semImpressora" ? body : byState(ctx, body, { offlineCached: true, empty: emptyState({ icon: "sell", title: "Nenhuma etiqueta ainda", text: "Crie etiquetas avulsas ou monte um lote para imprimir de uma vez.", action: "Nova etiqueta" }) }),
+      });
+    },
+    notes: [
+      "\"Impressora portátil · Configurar\" (card solto no v2 atual) vira a ação fixa de impressora na barra do topo, igual em todas as telas que imprimem.",
+      "Sem impressora, o aviso explica e oferece \"Conectar impressora\"; as ações térmicas ficam visíveis, mas não navegam.",
+    ],
+  });
+
+  add({
+    id: "esl", group: "Início", title: "Etiquetas eletrônicas",
+    states: ALL,
+    v1: { cls: "view/menus/associateEletronicTags/ChooseAssociationModeActivity" },
+    v2atual: { img: "assets/v2-atual/esl.png", cls: "MenuActivity · aba Etiquetas eletrônicas" },
+    render: (ctx) => {
+      const body = `<div class="content pad-fab">
+        <div class="grid-2 wide-4">
+          ${metricCard({ value: "1.284", label: "Associadas", desc: "Etiquetas ativas na loja", icon: "link", tone: "" })}
+          ${metricCard({ value: 7, label: "Pendentes", desc: "Aguardando o servidor", icon: "hourglass_top", tone: "secondary", go: "" })}
+        </div>
+        ${sectionHead("Ações rápidas", "As operações mais usadas")}
+        <div class="grid-2">
+          <button class="card" data-go=""><div class="tile">${ic("add_link")}</div><div class="t-title-m" style="margin-top:12px">Associar</div><div class="t-body-s muted">Produto ou família a uma etiqueta</div></button>
+          <button class="card" data-go=""><div class="tile error">${ic("link_off")}</div><div class="t-title-m" style="margin-top:12px">Desassociar</div><div class="t-body-s muted">Remover etiqueta de um produto</div></button>
+        </div>
+        ${sectionHead("Acompanhar")}
+        <div class="list">
+          ${listItem({ tile: "bar_chart", t1: "Painel", t2: "Resumo em tempo real", go: "" })}
+          ${listItem({ tile: "warning", tone: "error", t1: "Erros", t2: "Falhas de associação", trail: `<span class="status err">2</span>${ic("chevron_right")}`, go: "" })}
+        </div>
+      </div>`;
+      return scaffold(ctx, {
+        top: topBar(ctx, { kind: "home", title: "Etiquetas eletrônicas" }),
+        nav: "esl",
+        fab: { label: "Associar", icon: "qr_code_scanner", go: "", needsNet: true },
+        body: byState(ctx, body, { offlineCached: true }),
+      });
+    },
+    notes: ["Os nomes longos deixam de ser cortados na barra inferior (\"Etiquetas el…\"): a aba usa \"ESL\" e o título completo fica no topo."],
+  });
+
+  add({
+    id: "mais", group: "Início", title: "Mais opções",
+    states: ["conteudo"],
+    v1: { cls: "DashboardActivity (grade de ícones)" },
+    v2atual: { img: "assets/v2-atual/mais.png", cls: "v2.pricefy.ui.components.moreOptions" },
+    render: (ctx) => {
+      const g = (t, items) => `${sectionHead(t)}<div class="list">${items.map(([icon, t1, t2, go]) => listItem({ tile: icon, tone: "neutral", t1, t2, go: go || "" })).join("")}</div>`;
+      const body = `<div class="content">
+        ${g("Precificação", [["trending_down", "Rebaixas", "Registre produtos com preço rebaixado"], ["view_week", "Facing", "Configure frentes de gôndola"], ["restaurant", "Pratos", "Associe placas de restaurante"], ["thumb_up", "Positivação", "Fotos de execução na loja"], ["straighten", "Fitas", "Fitas de gôndola"]])}
+        ${g("Consulta", [["search", "Consulta de produto", "Preço, estoque e histórico"], ["campaign", "Comunicados", "Avisos da central"], ["history", "Histórico", "O que foi impresso e enviado"]])}
+        ${g("Configurações", [["print", "Impressoras", "Conexões Bluetooth e rede", "impressoras"], ["help", "Ajuda", "Perguntas frequentes"]])}
+      </div>`;
+      return scaffold(ctx, { top: topBar(ctx, { kind: "home", title: "Mais" }), nav: "mais", body });
+    },
+    notes: ["\"Conectividade\" passa a se chamar \"Impressoras\" e abre a mesma tela que a ação de impressora do topo."],
+  });
+
+  add({
+    id: "perfil", group: "Início", title: "Perfil",
+    states: ["conteudo"],
+    v1: { cls: "ChangeFlagActivity / rodapé de loja" },
+    v2atual: { img: "assets/v2-atual/perfil.png", cls: "v2.pricefy.ui.activities.ProfileActivity" },
+    render: (ctx) => {
+      const body = `<div class="content" style="max-width:640px">
+        <div class="card" style="display:flex;gap:16px;align-items:center">
+          <span class="avatar" style="width:56px;height:56px;font:var(--title-l)">LL</span>
+          <div class="grow"><div class="t-title-m">Lucas Leandro</div><div class="muted">hml@shelf.com.br</div></div>
+        </div>
+        <div class="list">
+          ${listItem({ icon: "storefront", t1: "Loja", t2: ctx.store, trail: "Trocar", accent: true, go: "loja" })}
+          ${listItem({ icon: "flag", t1: "Bandeira", t2: "Shelf", trail: "Trocar", accent: true, go: "loja", toast: "Escolha a bandeira e a loja" })}
+          ${listItem({ icon: "dns", t1: "Ambiente", t2: "Produção" })}
+        </div>
+        <div class="list">
+          ${listItem({ icon: "print", t1: "Impressoras", t2: "ZQ520 conectada", go: "impressoras" })}
+          ${listItem({ icon: "language", t1: "Idioma", t2: "Português (Brasil)", go: "", toast: "Idioma: abre a escolha entre os 5 idiomas do app" })}
+          ${listItem({ icon: "dark_mode", t1: "Tema", t2: "Automático", go: "", toast: "Tema: Automático, Claro ou Escuro" })}
+          ${listItem({ icon: "insights", t1: "Dados de uso", t2: "Ajude a melhorar o app", trail: `<span class="status ok">Ativo</span>` })}
+        </div>
+        <button class="btn danger lg block" data-go="login">${ic("logout")}Sair da conta</button>
+        <div class="t-body-s muted" style="text-align:center">Versão 4.0.0</div>
+      </div>`;
+      return scaffold(ctx, { top: topBar(ctx, { title: "Perfil", back: "atividades" }), body });
+    },
+  });
+
+  /* ===================== Impressão ===================== */
+
+  add({
+    id: "impressoras", group: "Impressão", title: "Conexões de impressora",
+    states: ["conteudo", "buscando", "semImpressora", "btDesligado", "semPermissao", "falha"],
+    v1: { cls: "priceAudit/termic/MobilePrintersConnectActivity · SearchPrintersActivity · ManualPrinterConnectActivity" },
+    v2atual: { cls: "As mesmas 3 telas do v1 + PrinterSelectorDialog" },
+    render: (ctx) => {
+      const st = ctx.state;
+      const guided = {
+        btDesligado: ["bluetooth_disabled", "O Bluetooth está desligado", "Ligue o Bluetooth para encontrar impressoras por perto.", "Ativar Bluetooth"],
+        semPermissao: ["shield_lock", "Permita o acesso a dispositivos próximos", "O app precisa dessa permissão para encontrar e conectar impressoras.", "Permitir"],
+        falha: ["error", "Não foi possível conectar à ZQ520", "Confira se a impressora está ligada e perto do aparelho.", "Tentar de novo"],
+      }[st];
+      const current = st === "conteudo"
+        ? `<div class="card" style="display:flex;flex-direction:column;gap:12px">
+            <div class="row"><span class="tile">${ic("print")}</span><div class="grow"><div class="t-title-m">Zebra ZQ520</div><div class="t-body-s muted">Bluetooth · AC:3F:A4:11:9C:02</div></div><span class="status ok">${ic("check_circle", "s18")}Pronta</span></div>
+            <div class="row" style="flex-wrap:wrap"><button class="btn tonal">${ic("receipt")}Imprimir teste</button><button class="btn text">Desconectar</button></div>
+          </div>`
+        : guided
+        ? `<div class="notice ${st === "falha" ? "error" : ""}">${ic(guided[0])}<div class="txt"><div class="t1">${guided[1]}</div><div class="t2">${guided[2]}</div><div class="act"><button class="btn filled">${guided[3]}</button>${st === "falha" ? `<button class="btn text">Ver diagnóstico</button>` : ""}</div></div></div>`
+        : `<div class="notice info">${ic("print_disabled")}<div class="txt"><div class="t1">Nenhuma impressora conectada</div><div class="t2">Escolha uma impressora salva ou procure uma por perto.</div></div></div>`;
+      const nearby = st === "btDesligado" || st === "semPermissao" ? "" : `
+        ${sectionHead("Encontradas por perto", st === "buscando" ? "Procurando…" : "Ordenadas pelo sinal", `<button class="btn text">${ic("refresh")}Buscar</button>`)}
+        ${st === "buscando" ? `<div class="progress-linear" style="border-radius:2px"></div>` : ""}
+        <div class="list">
+          ${listItem({ tile: "print", t1: "Zebra ZQ620", t2: "Zebra · sinal forte", trail: `${ic("signal_cellular_alt")}<button class="btn tonal">Conectar</button>` })}
+          ${listItem({ tile: "print", tone: "neutral", t1: "Honeywell RP4", t2: "Rede · 192.168.0.42", trail: `<button class="btn outlined">Conectar</button>` })}
+          ${st === "buscando" ? `<div class="list-item"><div class="sk line" style="width:60%"></div></div>` : ""}
+        </div>`;
+      const body = `<div class="content">
+        <div class="panes">
+          <div class="col" style="gap:16px">
+            ${sectionHead("Impressora atual")}
+            ${current}
+            ${sectionHead("Salvas nesta loja")}
+            <div class="list">
+              ${listItem({ tile: "star", tone: "secondary", t1: "Zebra ZQ520", t2: "Padrão · usada hoje", trail: ic("more_vert") })}
+              ${listItem({ tile: "print", tone: "neutral", t1: "Zebra ZQ310", t2: "Usada em 02/12", trail: ic("more_vert") })}
+            </div>
+            ${nearby}
+            <button class="btn outlined block">${ic("add")}Adicionar por endereço ou IP</button>
+          </div>
+          <div class="pane-detail">
+            <div class="card filled col" style="gap:12px">
+              <div class="t-title-m">Ajuda rápida</div>
+              <div class="row"><span class="tile sm neutral">${ic("power_settings_new")}</span><div class="t-body-s">Ligue a impressora e deixe a tampa fechada.</div></div>
+              <div class="row"><span class="tile sm neutral">${ic("bluetooth_searching")}</span><div class="t-body-s">Fique a até 3 metros dela durante a busca.</div></div>
+              <div class="row"><span class="tile sm neutral">${ic("receipt_long")}</span><div class="t-body-s">Use "Imprimir teste" para conferir papel e alinhamento.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+      return scaffold({ ...ctx, printer: st === "conteudo" ? "ok" : "off" }, { top: topBar(ctx, { title: "Impressoras", subtitle: ctx.store, back: "etiquetas" }), body });
+    },
+    notes: [
+      "Substitui 3 telas e 2 diálogos do app antigo por uma só, aberta pela ação de impressora do topo de qualquer tela que imprime.",
+      "Cada problema tem a ação certa a um toque: ligar Bluetooth, permitir, tentar de novo.",
+    ],
+  });
+
+  add({
+    id: "semInternet", group: "Padrões", title: "Sem internet (tela cheia)",
+    states: ["offline"],
+    v1: { cls: "view/networkError/NetworkErrorScreen" },
+    v2atual: { cls: "view/networkError/NetworkErrorScreen" },
+    render: (ctx) => scaffold(ctx, { top: topBar(ctx, { kind: "home", title: "Consulta de produto" }), nav: "mais", body: offlineState() }),
+    notes: ["Usada quando a tela ainda não tem nenhum dado salvo. Com dados salvos, aparece só a faixa no topo."],
+  });
+
+  // Cada tela do v2 novo leva a captura de referência do v2 atual, quando existe.
+  S.forEach((x) => { x.cls = x.v2atual && x.v2atual.cls; x.ref = x.v2atual && x.v2atual.img; });
+  window.REG = window.REG || {};
+  window.REG.novo = S;
+  window.SCREENS = S;
+  window.SCREENS_BY_ID = Object.fromEntries(S.map((s) => [s.id, s]));
+  window.STATE_LABELS = {
+    conteudo: "Conteúdo", carregando: "Carregando", vazio: "Vazio", erro: "Erro", offline: "Sem internet",
+    semImpressora: "Sem impressora", sessaoExpirada: "Sessão expirada", atualizando: "Convertendo dados",
+    todosTipos: "Todos os tipos de campo", tecladoAberto: "Teclado aberto", auditoria: "Fluxo de auditoria", download: "Só download", salvar: "Só salvar", semConfigPagina: "Sem configuração de página",
+    buscando: "Buscando", btDesligado: "Bluetooth desligado", semPermissao: "Sem permissão", falha: "Falha ao conectar",
+  };
+})();

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shelf V2 — app</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=block">
+<link rel="stylesheet" href="css/tokens.css?v=3">
+<link rel="stylesheet" href="css/components.css?v=3">
+<link rel="stylesheet" href="css/legacy.css?v=3">
+<style>
+  /* Login (ShelfLoginScreen): uma coluna em telefone, marca + formulário lado a lado em tablet */
+  .main.login { background: var(--surface); }
+  .login-wrap { min-height: 100%; display: flex; flex-direction: column; gap: 24px; padding: 24px 20px 16px; max-width: 480px; margin: 0 auto; }
+  .login-hero { display: flex; flex-direction: column; gap: 8px; }
+  .login-title { font: var(--headline-m); margin-top: 32px; }
+  @container app (max-height: 520px) { .login-title { margin-top: 8px; font: var(--headline-s); } }
+  @container app (min-width: 600px) {
+    .login-wrap { max-width: 920px; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 48px; padding: 48px; }
+    .login-hero { align-self: stretch; justify-content: center; background: var(--primary-container); color: var(--on-primary-container); border-radius: var(--r-xl); padding: 40px; }
+    .login-hero .muted { color: var(--on-primary-container); }
+    .login-wrap > .t-body-s { grid-column: 1 / -1; }
+  }
+  [data-theme="dark"] .logo-light { filter: brightness(0) invert(0.92); }
+</style>
+</head>
+<body>
+<div id="root" style="height:100%"></div>
+<script src="js/mock.js?v=3"></script>
+<script src="js/ui.js?v=3"></script>
+<script src="js/screens.js?v=3"></script>
+<script src="js/screens-v1.js?v=3"></script>
+<script src="js/screens-novo-cartazes.js?v=3"></script>
+<script src="js/novo/a.js?v=3"></script>
+<script src="js/novo/b.js?v=3"></script>
+<script src="js/novo/c.js?v=3"></script>
+<script src="js/novo/d.js?v=3"></script>
+<script src="js/screens-v2a.js?v=3"></script>
+<script src="js/inventory.js?v=3"></script>
+<script src="js/gen-layouts.js?v=3"></script>
+<script src="js/inventory-stubs.js?v=3"></script>
+<script src="js/interactions.js?v=3"></script>
+<script>
+  // Lê o estado pela URL (#screen=..&state=..&theme=..&brand=..&printer=..) e desenha a tela.
+  function params() {
+    const p = new URLSearchParams(location.hash.slice(1));
+    return {
+      screen: p.get("screen") || "login",
+      state: p.get("state") || "conteudo",
+      theme: p.get("theme") || "light",
+      brand: p.get("brand") || "pricefy",
+      printer: p.get("printer") || "ok",
+      ver: p.get("ver") || "novo",
+      from: p.get("from") || undefined,
+    };
+  }
+  let CURRENT = null;
+  function render() {
+    const q = params();
+    document.documentElement.dataset.theme = q.theme;
+    const list = window.REG[q.ver] || window.REG.novo;
+    const s = list.find((x) => x.id === q.screen) || list[0];
+    const ctx = {
+      ...q,
+      brandName: q.brand === "shelf" ? "Shelf" : "Pricefy",
+      store: "02 · Doutor Silvio de Campos",
+    };
+    if (s.states && !s.states.includes(ctx.state)) ctx.state = s.states[0];
+    CURRENT = { screen: s, ctx };
+    const implemented = !s.implStates || s.implStates.includes(ctx.state);
+    document.getElementById("root").innerHTML = s.render(implemented ? ctx : { ...ctx, state: s.implStates[0] });
+    const ops = s.gen && s.gen.states && s.gen.states[ctx.state];
+    if (ops) {
+      const root = document.getElementById("root");
+      ops.hide.forEach((id) => root.querySelectorAll(`[data-id="${id}"]`).forEach((n) => (n.style.display = "none")));
+      ops.show.forEach((id) => root.querySelectorAll(`[data-id="${id}"]`).forEach((n) => { n.style.display = n.classList.contains("gx-box") ? "flex" : ""; n.style.visibility = "visible"; let p = n.parentElement; while (p && p.id !== "root") { if (p.style.display === "none") p.style.display = ""; p = p.parentElement; } }));
+    }
+    if (!implemented && s.inv) {
+      const v = (s.inv.states || []).find((x) => x.id === ctx.state) || {};
+      const esc = (t) => String(t || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+      const b = document.createElement("div");
+      b.className = "inv-banner";
+      b.innerHTML = `<b>${ops ? `Estado do app: ${esc(v.label || ctx.state)} (views ajustadas como o código faz)` : `Estado do app ainda não desenhado: ${esc(v.label || ctx.state)}`}</b>${v.when ? `<span>Quando: ${esc(v.when)}</span>` : ""}${v.shows ? `<span>Mostra: ${esc(v.shows)}</span>` : ""}${v.hides ? `<span>Esconde: ${esc(v.hides)}</span>` : ""}`;
+      document.getElementById("root").firstElementChild.appendChild(b);
+    }
+    const main = document.querySelector(".main");
+    const bar = document.querySelector(".top-app-bar");
+    if (main && bar) main.addEventListener("scroll", () => bar.classList.toggle("scrolled", main.scrollTop > 4));
+  }
+  // Navegação: qualquer elemento com data-go avisa o protótipo (index.html) ou navega sozinho.
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-go]");
+    if (!el) return window.INTERACT && window.INTERACT(e, CURRENT);
+    // botão dentro de uma área clicável: vale a ação do botão (como no Android)
+    const inner = e.target.closest("button, a, label, [role=button]");
+    if (inner && inner !== el && el.contains(inner) && !inner.hasAttribute("data-go")) { e.preventDefault(); return window.INTERACT && window.INTERACT(e, CURRENT); }
+    e.preventDefault();
+    const go = el.getAttribute("data-go");
+    if (el.dataset.toast && parent !== window) parent.postMessage({ type: "toast", text: el.dataset.toast }, "*");
+    if (!go) {
+      if (el.dataset.toast) return;
+      parent !== window && parent.postMessage({ type: "toast", text: "Esta tela ainda vai ser desenhada nas próximas etapas." }, "*");
+      return;
+    }
+    if (parent !== window) parent.postMessage({ type: "go", screen: go }, "*");
+    else { const p = new URLSearchParams(location.hash.slice(1)); p.set("screen", go); p.set("state", "conteudo"); location.hash = p.toString(); }
+  });
+  window.addEventListener("hashchange", render);
+  render();
+</script>
+</body>
+</html>
