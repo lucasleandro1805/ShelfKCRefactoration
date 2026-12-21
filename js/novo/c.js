@@ -177,7 +177,7 @@
     render: (ctx) => byId("login").render({ ...ctx, state: "erro" }).replace("</main>", dialog({
       icon: "dns", h: "Problemas ao acessar?",
       p: "Se não conseguir entrar, confirme se o ambiente está correto. Você pode alterar agora ou continuar tentando.",
-      body: `<div class="card filled row" style="padding:12px">${ic("dns")}<div class="grow"><div class="t-label">Ambiente atual</div><div class="t-body-s muted">Produção</div></div></div>`,
+      body: `<div class="card filled row" style="padding:12px">${ic("dns")}<div class="grow"><div class="t-label">Ambiente atual</div><div class="t-body-s muted">demo</div></div></div>`,
       acts: `<button class="btn text" data-go="login">Continuar</button><button class="btn tonal" data-go="ambiente">Trocar ambiente</button>`,
     }) + "</main>"),
     notes: ["Aparece depois de 5 tentativas de login sem sucesso (o contador zera ao trocar de ambiente ou ao mostrar o aviso).", "Mostra qual ambiente está em uso, que é justamente o que o usuário precisa conferir.", "Não fecha tocando fora, como no v2 atual."],

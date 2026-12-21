@@ -48,7 +48,7 @@
           <div class="login-hero">
             <div class="row" style="justify-content:space-between">
               <img src="assets/brand/ic_logo_pricefy_horizontal.svg" alt="${ctx.brandName}" class="logo-light" style="height:36px">
-              <button class="chip" data-go="ambiente">${ic("dns", "s18")}Produção${ic("expand_more", "s18")}</button>
+              <button class="chip" data-go="ambiente">${ic("dns", "s18")}demo${ic("edit", "s18")}</button>
             </div>
             <div class="login-title">Bem-vindo de volta</div>
             <div class="muted">Entre com seu e-mail e senha para acessar sua loja.</div>
@@ -61,7 +61,7 @@
             <button class="btn filled lg block" data-go="loja" ${ctx.state === "offline" ? "disabled" : ""}>${loading ? `<span class="spinner" style="width:20px;height:20px;border-width:3px;border-color:rgba(255,255,255,.4);border-top-color:#fff"></span>Entrando…` : "Entrar"}</button>
             <button class="btn text" style="align-self:center">Esqueci minha senha</button>
           </div>
-          <div class="t-body-s muted" style="text-align:center;margin-top:auto">Versão 4.0.0 · Ambiente: Produção</div>
+          <div class="t-body-s muted" style="text-align:center;margin-top:auto">Versão 4.0.0 · Ambiente: demo</div>
         </div></main></div>`;
     },
     notes: [
@@ -73,26 +73,27 @@
 
   add({
     id: "ambiente", group: "Acesso", title: "Escolha de ambiente",
-    states: ["conteudo", "erro"],
+    states: ["conteudo", "vazio", "erro"],
     v1: { img: "assets/v1/ambiente.png", cls: "SelectServerActivity" },
-    v2atual: { img: "assets/v2-atual/ambiente.png", cls: "v2.pricefy.ui.activities.login.SelectServerActivity" },
+    v2atual: { img: "assets/v2-atual/ambiente.png", cls: "v2.pricefy.ui.activities.login.SelectServerDialogFragment" },
     render: (ctx) => {
-      const err = ctx.state === "erro";
+      const err = ctx.state === "erro", empty = ctx.state === "vazio";
+      const val = empty ? "" : err ? "lojateste" : "demo";
       const login = window.SCREENS_BY_ID.login.render({ ...ctx, state: "conteudo" });
       return login.replace("</main>", `<div class="overlay"><div class="sheet" role="dialog" aria-label="Ambiente de acesso">
         <div class="handle"></div>
         <div class="sheet-title">Ambiente de acesso</div>
         <div class="sheet-body">
-          <div class="muted">O ambiente define em qual servidor você entra. Cada um tem seus próprios dados. Se não souber qual usar, fale com o administrador da sua loja.</div>
-          <div class="list">
-            ${listItem({ icon: "radio_button_checked", t1: "Produção", t2: "Ambiente padrão", trail: ic("check"), accent: true, selected: true, go: "back" })}
-            ${listItem({ icon: "radio_button_unchecked", t1: "Homologação", t2: "Testes da sua empresa", go: "back", toast: "Ambiente: Homologação" })}
-          </div>
-          <div class="field ${err ? "error" : ""}"><div class="box">${ic("dns")}<input placeholder="Outro ambiente (nome)" value="${err ? "loja-teste" : ""}" aria-label="Nome do ambiente"></div>
-            ${err ? `<div class="support">Ambiente "loja-teste" não encontrado. Confira o nome com o administrador.</div>` : ""}</div>
-          <button class="btn filled lg block" data-go="login">Confirmar</button>
+          <div class="muted">O ambiente define em qual servidor você entra; cada um tem seus próprios dados e configurações. O nome é informado pelo administrador da loja ou pelo suporte.</div>
+          <div class="field ${err ? "error" : ""}"><label class="floating">Nome do ambiente</label><div class="box">${ic("dns")}<input id="ambN" value="${val}" data-enable="#ambOkN" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Nome do ambiente"></div>
+            <div class="support">${err ? `Ambiente "${val}" não encontrado. Confira o nome com o administrador.` : "Digite exatamente como foi informado."}</div></div>
+          <button id="ambOkN" class="btn filled lg block" ${empty ? "disabled" : ""} data-go="login" data-toast="Ambiente confirmado">Confirmar</button>
         </div></div></div></main>`);
     },
+    notes: [
+      "O ambiente é sempre digitado, como no v1 e no v2 atual: o app não lista nem sugere ambientes.",
+      "Confirmar só fica ativo com o campo preenchido; nome inválido mostra o erro no próprio campo.",
+    ],
   });
 
   add({
@@ -287,7 +288,7 @@
         <div class="list">
           ${listItem({ icon: "storefront", t1: "Loja", t2: ctx.store, trail: "Trocar", accent: true, go: "loja" })}
           ${listItem({ icon: "flag", t1: "Bandeira", t2: "Shelf", trail: "Trocar", accent: true, go: "loja", toast: "Escolha a bandeira e a loja" })}
-          ${listItem({ icon: "dns", t1: "Ambiente", t2: "Produção" })}
+          ${listItem({ icon: "dns", t1: "Ambiente", t2: "demo" })}
         </div>
         <div class="list">
           ${listItem({ icon: "print", t1: "Impressoras", t2: "ZQ520 conectada", go: "impressoras" })}

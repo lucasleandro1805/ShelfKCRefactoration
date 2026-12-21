@@ -180,6 +180,8 @@
     const el = e.target.closest("button, a, label, [role=button], [role=tab], .chip, .tab, .choice, .c-pick, .d-node, .list-item, .gx-ctl, .gx-item, .gx-comp, .gx-link, .row1, .mc, .r, .card");
     if (!el || el.disabled || el.closest("[aria-disabled=true]")) return;
     if (el.tagName === "A") e.preventDefault();
+    // caixa de seleção nativa (checkbox/radio real): o navegador já marca/desmarca e avisa pelo evento change
+    if (e.target.matches("input[type=checkbox], input[type=radio]") || (el.tagName === "LABEL" && el.querySelector(":scope > input[type=checkbox], :scope > input[type=radio]"))) return;
     if (el.tagName === "LABEL" && el.querySelector("input:not([type=checkbox]):not([type=radio])")) return; // campo de texto: só foca
     const text = labelOf(el);
     const t = norm(text);
@@ -346,3 +348,10 @@
     if (!selecting()) enter(item); else { item.classList.toggle("checked"); update(); }
   });
 })();
+
+/* Campo obrigatório: input com data-enable="<seletor>" liga/desliga o botão conforme estiver vazio ou não. */
+["input", "change"].forEach((ev) => document.addEventListener(ev, (e) => {
+  const sel = e.target.dataset?.enable; if (!sel) return;
+  const b = document.querySelector(sel);
+  if (b) b.disabled = e.target.type === "checkbox" ? !e.target.checked : !e.target.value.trim();
+}));

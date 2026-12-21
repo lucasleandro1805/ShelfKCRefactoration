@@ -35,13 +35,66 @@
   add({ id: "login", group: "Acesso", title: "Login", cls: "v2.pricefy.ui.activities.login.LoginActivity", ref: "assets/v2-atual/login.png", render: () => loginBody() });
 
   add({
-    id: "ambiente", group: "Acesso", title: "Ambiente de acesso", cls: "v2.pricefy.ui.activities.login.SelectServerActivity (bottom sheet)", ref: "assets/v2-atual/ambiente.png",
-    render: () => loginBody({ overlay: `<div class="scrim" data-go="login"></div><div class="sheetA">
-      <h2>Ambiente de acesso <button data-go="login" style="border:0;background:none">${ic("close", "font-size:30px;color:#333")}</button></h2>
+    id: "ambiente", group: "Acesso", title: "Ambiente de acesso", cls: "v2.pricefy.ui.activities.login.SelectServerDialogFragment (diálogo, aberto pelo botão Ambiente do login)", ref: "assets/v2-atual/ambiente.png",
+    states: ["conteudo", "botaoDesabilitado", "erroAmbienteInvalido"],
+    render: (ctx) => {
+      const st = ctx.state, empty = st === "botaoDesabilitado", err = st === "erroAmbienteInvalido";
+      const val = empty ? "" : err ? "lojateste" : "demo";
+      return loginBody({ overlay: `<div class="scrim" data-go="login" data-toast="Diálogo fechado"></div><div class="dlgA" role="dialog" aria-label="Ambiente de acesso">
+      <h2>Ambiente de acesso <button class="x" data-go="login" aria-label="Fechar">${ic("close", "font-size:26px;color:#333")}</button></h2>
       <h4>O que é ambiente de acesso?</h4><p>O ambiente define qual servidor você irá acessar. Cada ambiente possui seus próprios dados e configurações.</p>
       <h4>Como obter essa informação?</h4><p>Fale com seu administrador ou contate o suporte.</p>
-      <div class="tf2 focus" style="border-radius:28px;margin-top:20px"><span class="lbl" style="background:#fff">Digite o nome do ambiente</span><input></div>
-      <button class="pill-btn" data-go="login">Confirmar</button></div>` }),
+      <div class="tf2 focus ${err ? "err" : ""}" style="border-radius:28px;margin-top:14px"><span class="lbl" style="background:#fff">Digite o nome do ambiente</span><input id="amb" value="${val}" data-enable="#ambOk" autocomplete="off" spellcheck="false"></div>
+      ${err ? `<div class="errA">Ambiente inválido</div>` : ""}
+      <button id="ambOk" class="pill-btn" ${empty ? "disabled" : ""} data-go="login" data-toast="Ambiente confirmado">Confirmar</button></div>` });
+    },
+  });
+
+  // Onboarding (OnboardingActivity + ViewPager2 com 3 passos e termos) — activity_onboarding*.xml, fragment_onboarding_terms.xml
+  const OB_PAGES = ["onboarding", "onboardingPasso2", "onboardingPasso3", "onboardingTermos"];
+  const OB_STEPS = {
+    onboarding: ["foto1", "Tire uma foto e atualize preços", "Fotografe a gôndola e identifique rapidamente o que precisa ser ajustado."],
+    onboardingPasso1: ["foto1", "Tire uma foto e atualize preços", "Fotografe a gôndola e identifique rapidamente o que precisa ser ajustado."],
+    onboardingPasso2: ["foto2", "Imprima cartazes em segundos", "Gere e imprima etiquetas e ofertas direto do celular."],
+    onboardingPasso3: ["foto3", "Garanta preços corretos no PDV", "Confira divergências e mantenha sua loja sempre alinhada."],
+  };
+  const OB_TERMS = `1. Uso do aplicativo
+O aplicativo é destinado ao uso profissional pelas equipes de loja dos clientes Pricefy, para consultar produtos, imprimir etiquetas e cartazes, auditar preços e realizar as demais atividades disponíveis no menu. O acesso é pessoal e depende das permissões definidas pela sua empresa.
+
+2. Dados de uso coletados
+Para melhorar o aplicativo, medir a adoção dos recursos e corrigir falhas, coletamos dados de uso enquanto você usa o aplicativo, entre eles: telas e recursos acessados, leituras de código de barras, consultas de produto, impressões e conexões com impressoras, auditorias, erros e falhas de conexão, tempos de resposta, modelo e versão do aparelho, versão do Android e do aplicativo, tipo de rede e localização aproximada estimada pelo endereço de rede.
+
+3. Identificação
+Os dados são associados ao seu usuário, ao ambiente, ao cliente e à loja em que você está conectado. Senhas, tokens de acesso e o conteúdo das requisições não são coletados.
+
+4. Finalidade e compartilhamento
+Os dados são usados somente para operação, suporte, segurança e melhoria do produto, e ficam disponíveis para as equipes responsáveis pelo aplicativo. Eles não são vendidos nem usados para publicidade.`;
+  const obShell = (page, body, o = {}) => {
+    const i = Math.max(0, OB_PAGES.indexOf(page));
+    const next = i < OB_PAGES.length - 1 ? OB_PAGES[i + 1] : "login";
+    const dots = o.termsOnly ? "" : `<div class="ob-dots" aria-hidden="true">${OB_PAGES.map((_, k) => `<span class="${k === i ? "on" : ""}"></span>`).join("")}</div>`;
+    return `<div class="v2a"><div class="ob2"><div class="ob-page">${body}</div>
+      <div class="ob-bar">${dots}<button id="obNext" class="ob-next" aria-label="Avançar" data-go="${next}" ${o.disabled ? "disabled" : ""}>${ic("arrow_forward", "color:#fff;font-size:26px")}</button></div></div></div>`;
+  };
+  const obStep = (id) => {
+    const [img, t, d] = OB_STEPS[id];
+    return { id, group: "Acesso", title: id === "onboarding" ? "Onboarding" : t, cls: id === "onboarding" ? "v2.pricefy.ui.activities.splash.OnboardingActivity (ViewPager2: 3 passos + termos)" : `v2.pricefy.ui.activities.splash.OnboardingStep${id.slice(-1)}Fragment`,
+      ...(id === "onboarding" ? { states: ["conteudo", "somenteTermos", "jaConcluido"] } : {}),
+      render: (ctx) => {
+        if (id === "onboarding" && ctx.state === "somenteTermos") return obShell("onboardingTermos", obTermsBody(false), { termsOnly: true, disabled: true });
+        if (id === "onboarding" && ctx.state === "jaConcluido") return loginBody();
+        return obShell(id === "onboardingPasso1" ? "onboarding" : id, `<div class="ob-img"><img src="assets/v2-atual/onboarding/${img}.jpg" alt="Foto da gôndola"></div>
+          <h1 class="ob-t">${t}</h1><p class="ob-d">${d}</p>`);
+      } };
+  };
+  const obTermsBody = (checked) => `<h1 class="ob-t tt">Termos e condições de uso</h1><p class="ob-d tt">Leia e aceite para continuar usando o aplicativo.</p>
+    <div class="ob-terms">${OB_TERMS.replace(/\n/g, "<br>")}</div>
+    <label class="ob-check"><input type="checkbox" data-enable="#obNext" ${checked ? "checked" : ""}><span>Li e concordo com os termos e condições de uso, incluindo a coleta de dados de uso descrita acima.</span></label>`;
+  ["onboarding", "onboardingPasso1", "onboardingPasso2", "onboardingPasso3"].forEach((id) => add(obStep(id)));
+  add({
+    id: "onboardingTermos", group: "Acesso", title: "Termos e condições de uso", cls: "v2.pricefy.ui.activities.splash.OnboardingTermsFragment",
+    states: ["termosNaoAceitos", "termosAceitos"],
+    render: (ctx) => obShell("onboardingTermos", obTermsBody(ctx.state === "termosAceitos"), { disabled: ctx.state !== "termosAceitos" }),
   });
 
   add({
