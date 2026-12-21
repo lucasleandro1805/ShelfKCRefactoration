@@ -51,7 +51,7 @@
       .d-row { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4); min-height: 72px; border-bottom: 1px solid var(--outline-variant); }
       .d-row:last-child { border-bottom: 0; }
       .d-row .qty .icon-btn[disabled] { opacity: .38; }
-      .d-row.changed { background: var(--secondary-container); }
+      .d-row.changed { background: var(--accent-container); color: var(--on-accent-container); }
       .d-kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-3) var(--sp-4); }
       .d-kv small { display: block; font: var(--label-m); color: var(--on-surface-variant); margin-bottom: 2px; }
       .d-kv span { font: var(--body-l); }

@@ -335,7 +335,7 @@
     const np = o.thermal && noPrinter(ctx, "semImpressora");
     const info = `<div class="card outlined col" style="gap:10px">
         <div class="t-title-m">${t.p.name}</div><div class="t-body-s muted">Cód. ${t.p.code} · GTIN ${t.p.gtin}</div>
-        <div class="a-chiprow"><span class="status info">${ic("sell", "s18")}${changed ? "Leve 3 Pague 2" : "De/Por"}</span><span class="status warn">${ic("straighten", "s18")}${o.thermal ? "90x38mm (Térmica)" : changed ? "Pendurar 40x60mm" : t.fmt}</span></div>
+        <div class="a-chiprow"><span class="status offer">${ic("sell", "s18")}${changed ? "Leve 3 Pague 2" : "De/Por"}</span><span class="status warn">${ic("straighten", "s18")}${o.thermal ? "90x38mm (Térmica)" : changed ? "Pendurar 40x60mm" : t.fmt}</span></div>
         <dl class="a-kv">${fields}</dl></div>`;
     const qtyRow = `<div class="card outlined row" style="padding:8px 8px 8px 16px"><div class="grow"><div class="t-title-s">Quantidade</div><div class="t-body-s muted">De 1 a 99${st === "quantidadeIncrementada" ? " · somou +1 com a nova leitura" : ""}</div></div>
         <span class="qty"><button class="icon-btn" aria-label="Diminuir" ${qty <= 1 ? "disabled" : ""}>${ic("remove")}</button><b>${qty}</b><button class="icon-btn" aria-label="Aumentar" ${qty >= 99 ? "disabled" : ""}>${ic("add")}</button></span></div>
@@ -728,7 +728,7 @@
     const cam = noCam ? camPermission("o QR Code da etiqueta") : `<div class="scanner a-scan" data-go="${o.self}" style="max-height:300px"><div class="frame"></div>${card ? "" : `<div class="laser"></div>`}${card}
         <div class="tools"><button class="icon-btn" aria-label="Lanterna">${ic("flashlight_on")}</button></div><div class="hint">Aponte a câmera para o QR Code · toque para simular</div></div>`;
     const counts = kind === "poster" ? [23, 20, 2, 1] : [48, 41, 5, 2];
-    const tally = `<div class="a-tally"><span class="status neutral">${counts[0]} lidas</span><span class="status ok">${ic("check", "s18")}${counts[1]} OK</span><span class="status warn">${ic(kind === "termic" ? "print" : "sync_problem", "s18")}${counts[2]} divergentes</span><span class="status err">${ic("help", "s18")}${counts[3]} não encontrados</span></div>`;
+    const tally = `<div class="a-tally"><span class="status neutral">${counts[0]} lidas</span><span class="status correct">${ic("check", "s18")}${counts[1]} OK</span><span class="status divergent">${ic(kind === "termic" ? "print" : "sync_problem", "s18")}${counts[2]} divergentes</span><span class="status overdue">${ic("help", "s18")}${counts[3]} não encontrados</span></div>`;
     const recent = `${sectionHead("Últimas leituras")}<div class="list">${READS.slice(0, 5).map((r) => listItem({ tile: r.st === "ok" ? "check_circle" : r.st === "div" ? (kind === "termic" ? "print" : "sync_problem") : "help", tone: r.st === "ok" ? "" : r.st === "div" ? "secondary" : "error", t1: r.name, t2: r.st === "ok" ? `R$ ${r.price} · confere` : r.st === "div" ? `Etiqueta R$ ${r.tag} → correto R$ ${r.okp}` : `Código ${r.code}`, t3: r.st === "div" ? (kind === "termic" ? "Etiqueta impressa" : "Vai para o lote de correção") : "" })).join("")}</div>`;
     const msgs = {
       qrInvalido: notice("error", "qr_code_2", "QR Code com dados inválidos", "Este QR não é de uma etiqueta Pricefy. Leia o QR da etiqueta de preço."),

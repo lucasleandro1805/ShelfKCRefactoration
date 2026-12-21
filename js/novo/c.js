@@ -481,7 +481,7 @@
           ${st === "offline" ? notice("", "wifi_off", "A consulta precisa de internet", "Você pode ver as últimas buscas, mas consultar preço e promoções só com conexão.") : cam}
           ${field}${recent}</div>
         <div class="pane-detail"><div class="card filled col"><div class="t-title-m">${RECENT[0][0]}</div><div class="t-body-s muted">GTIN ${RECENT[0][1]}</div>
-          <div class="row"><span class="price">R$ 24,90</span><span class="price old">R$ 29,90</span></div><span class="status ok" style="align-self:flex-start">Oferta vigente até 22/12/2026</span>
+          <div class="row"><span class="price">R$ 24,90</span><span class="price old">R$ 29,90</span></div><span class="status offer" style="align-self:flex-start">Oferta vigente até 22/12/2026</span>
           <button class="btn tonal" data-go="consultaDetalhe">Ver detalhes</button></div></div></div></div>`;
       return scaffold(ctx, { top: topBar(ctx, { title: "Consulta de produto", subtitle: ctx.store, back: "mais" }), body });
     },

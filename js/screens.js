@@ -129,7 +129,7 @@
     v2atual: { img: "assets/v2-atual/atividades.png", cls: "v2.pricefy.ui.activities.MenuActivity · aba Atividades" },
     render: (ctx) => {
       const items = [
-        ["Rebaixa de preço", "12 produtos · Corredor 4", "Hoje, 18h", "warn", "Atrasa em 2h", "trending_down", "secondary", "rebaixas"],
+        ["Rebaixa de preço", "12 produtos · Corredor 4", "Hoje, 18h", "overdue", "Atrasa em 2h", "trending_down", "secondary", "rebaixas"],
         ["Lote de cartazes \"Ofertas de fim de semana\"", "38 cartazes para imprimir", "Amanhã", "info", "Lote", "request_quote", "tertiary"],
         ["Comunicado: troca de gôndola", "Leia e confirme", "Sex., 20/12", "neutral", "Comunicado", "campaign", ""],
       ];

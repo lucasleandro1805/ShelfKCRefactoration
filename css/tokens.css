@@ -2,7 +2,15 @@
  * Shelf V2 — tokens do design system (fonte única de estilo).
  * Estes nomes viram o tema do Compose (`ShelfTheme`): cores M3, tipografia, espaçamento e formas.
  * Marca: verde Pricefy/Shelf (#0B877D) e laranja de destaque (#EF8943), Roboto.
- * O primário em tema claro usa o tom 400 (#047C73) para texto branco passar em contraste AA (5:1).
+ *
+ * Paleta v2 (21/12/2026):
+ *  - Primário: teal da marca um tom mais fechado (#03695F), texto branco com 6,4:1.
+ *  - Secundário: teal acinzentado (padrão M3). É a cor de chip/aba/filtro selecionado; antes era laranja e tudo parecia alerta.
+ *  - Laranja da marca vira "accent": só preço, oferta e destaque comercial.
+ *  - Neutros quase sem tinta verde, para um visual mais sóbrio.
+ *  - Sucesso é verde de verdade, separado do teal da marca.
+ *  - Superfícies elevadas (cards, campos, diálogos) ficam mais claras que o fundo também no escuro.
+ *  - Status de preço: divergente, oferta, atrasado/vencendo e correto, sempre com par claro/escuro.
  */
 
 :root,
@@ -13,103 +21,126 @@
   --brand-green: #0B877D;
   --brand-orange: #EF8943;
 
-  /* Primário (verde) */
-  --primary: #047C73;
+  /* Primário (teal da marca) */
+  --primary: #03695F;
   --on-primary: #FFFFFF;
-  --primary-container: #BAE5DF;
-  --on-primary-container: #012521;
+  --primary-container: #CFEDE8;
+  --on-primary-container: #00201C;
   --primary-fixed-dim: #7FCAC1;
 
-  /* Secundário (laranja) — destaques, preço, "novo" */
-  --secondary: #A1490A;
+  /* Secundário (teal acinzentado) — seleção de chips, abas, filtros e linhas */
+  --secondary: #4A6360;
   --on-secondary: #FFFFFF;
-  --secondary-container: #FDE8CD;
-  --on-secondary-container: #2E1500;
+  --secondary-container: #DCE6E4;
+  --on-secondary-container: #05201D;
+
+  /* Destaque comercial (laranja da marca) — preço, oferta, "novo" */
+  --accent: #A3480A;
+  --on-accent: #FFFFFF;
+  --accent-container: #FFE3CF;
+  --on-accent-container: #351000;
 
   /* Terciário (azul) — informação, lotes, impressão */
-  --tertiary: #2F5F9E;
+  --tertiary: #36598F;
   --on-tertiary: #FFFFFF;
-  --tertiary-container: #DCE8FA;
-  --on-tertiary-container: #0B2545;
+  --tertiary-container: #DDE6F5;
+  --on-tertiary-container: #0B2245;
 
   /* Estados */
-  --error: #A31F29;
+  --error: #B3261E;
   --on-error: #FFFFFF;
-  --error-container: #FAD4D7;
-  --on-error-container: #52000D;
-  --warning: #8A5507;
-  --warning-container: #FCF4DB;
-  --on-warning-container: #4A2F03;
-  --success: #047C73;
-  --success-container: #D9F2EE;
-  --on-success-container: #012521;
+  --error-container: #F9DEDC;
+  --on-error-container: #410E0B;
+  --warning: #8A5300;
+  --warning-container: #FFEFD3;
+  --on-warning-container: #3A2400;
+  --success: #1F7A3A;
+  --on-success: #FFFFFF;
+  --success-container: #D6F0DC;
+  --on-success-container: #072910;
+
+  /* Status de preço (auditoria, consulta, cartazes, atividades) */
+  --price-divergent: var(--error);           --price-divergent-container: var(--error-container);     --on-price-divergent-container: var(--on-error-container);
+  --price-offer: var(--accent);              --price-offer-container: var(--accent-container);        --on-price-offer-container: var(--on-accent-container);
+  --price-overdue: var(--warning);           --price-overdue-container: var(--warning-container);     --on-price-overdue-container: var(--on-warning-container);
+  --price-ok: var(--success);                --price-ok-container: var(--success-container);          --on-price-ok-container: var(--on-success-container);
 
   /* Superfícies */
-  --background: #F6F8F7;
-  --surface: #F6F8F7;
+  --background: #F5F7F7;
+  --surface: #F5F7F7;
   --surface-container-lowest: #FFFFFF;
-  --surface-container-low: #F1F4F3;
-  --surface-container: #EBEFEE;
-  --surface-container-high: #E4E9E8;
-  --surface-container-highest: #DDE3E2;
-  --on-surface: #171D1C;
-  --on-surface-variant: #46524F;
-  --outline: #73807D;
-  --outline-variant: #C4CECB;
-  --inverse-surface: #2B3231;
-  --inverse-on-surface: #ECF2F0;
-  --inverse-primary: #7FCAC1;
+  --surface-container-low: #EFF2F2;
+  --surface-container: #E9EDEC;
+  --surface-container-high: #E3E7E6;
+  --surface-container-highest: #DCE1E0;
+  --surface-raised: #FFFFFF;   /* cards, listas, campos */
+  --surface-dialog: #FFFFFF;   /* diálogos e folhas */
+  --on-surface: #181C1C;
+  --on-surface-variant: #454C4B;
+  --outline: #737A79;
+  --outline-variant: #C5CBCA;
+  --inverse-surface: #2D3131;
+  --inverse-on-surface: #EEF1F0;
+  --inverse-primary: #80D3C8;
   --scrim: rgba(0, 0, 0, 0.32);
 
-  --elevation-1: 0 1px 2px rgba(16, 24, 23, 0.10), 0 1px 3px 1px rgba(16, 24, 23, 0.06);
-  --elevation-2: 0 1px 2px rgba(16, 24, 23, 0.12), 0 2px 6px 2px rgba(16, 24, 23, 0.08);
-  --elevation-3: 0 4px 8px 3px rgba(16, 24, 23, 0.10), 0 1px 3px rgba(16, 24, 23, 0.14);
+  --elevation-1: 0 1px 2px rgba(16, 20, 20, 0.08), 0 1px 3px 1px rgba(16, 20, 20, 0.05);
+  --elevation-2: 0 1px 2px rgba(16, 20, 20, 0.10), 0 2px 6px 2px rgba(16, 20, 20, 0.06);
+  --elevation-3: 0 4px 8px 3px rgba(16, 20, 20, 0.08), 0 1px 3px rgba(16, 20, 20, 0.12);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --primary: #7FCAC1;
-  --on-primary: #012521;
-  --primary-container: #03605A;
-  --on-primary-container: #BAE5DF;
+  --primary: #80D3C8;
+  --on-primary: #003731;
+  --primary-container: #005048;
+  --on-primary-container: #A6F0E5;
   --primary-fixed-dim: #4DB3A9;
 
-  --secondary: #F7B279;
-  --on-secondary: #2E1500;
-  --secondary-container: #7A3800;
-  --on-secondary-container: #FDE8CD;
+  --secondary: #B1CCC8;
+  --on-secondary: #1C3532;
+  --secondary-container: #334B48;
+  --on-secondary-container: #CDE8E4;
 
-  --tertiary: #A9C7F5;
-  --on-tertiary: #0B2545;
-  --tertiary-container: #1F4677;
-  --on-tertiary-container: #DCE8FA;
+  --accent: #FFB68A;
+  --on-accent: #532200;
+  --accent-container: #763300;
+  --on-accent-container: #FFDBC8;
 
-  --error: #F3A9AE;
-  --on-error: #52000D;
-  --error-container: #780F19;
-  --on-error-container: #FAD4D7;
-  --warning: #F8C987;
-  --warning-container: #5A3A06;
-  --on-warning-container: #FCF4DB;
-  --success: #7FCAC1;
-  --success-container: #0E3F3A;
-  --on-success-container: #BAE5DF;
+  --tertiary: #A8C8FF;
+  --on-tertiary: #0B2245;
+  --tertiary-container: #1F4876;
+  --on-tertiary-container: #D6E3FF;
 
-  --background: #0E1413;
-  --surface: #0E1413;
-  --surface-container-lowest: #091010;
-  --surface-container-low: #161D1C;
-  --surface-container: #1A2120;
-  --surface-container-high: #242B2A;
-  --surface-container-highest: #2F3635;
-  --on-surface: #DEE4E2;
-  --on-surface-variant: #BEC9C6;
-  --outline: #889390;
-  --outline-variant: #3F4947;
-  --inverse-surface: #DEE4E2;
-  --inverse-on-surface: #2B3231;
-  --inverse-primary: #047C73;
+  --error: #F2B8B5;
+  --on-error: #601410;
+  --error-container: #8C1D18;
+  --on-error-container: #F9DEDC;
+  --warning: #FFB955;
+  --warning-container: #5E3C00;
+  --on-warning-container: #FFDDB3;
+  --success: #8FD7A0;
+  --on-success: #003915;
+  --success-container: #155227;
+  --on-success-container: #ABF3BB;
+
+  --background: #111414;
+  --surface: #111414;
+  --surface-container-lowest: #0C0F0F;
+  --surface-container-low: #191C1C;
+  --surface-container: #1D2020;
+  --surface-container-high: #272B2A;
+  --surface-container-highest: #323535;
+  --surface-raised: #1B1F1F;
+  --surface-dialog: #272B2A;
+  --on-surface: #E0E3E2;
+  --on-surface-variant: #C2C8C6;
+  --outline: #8C9291;
+  --outline-variant: #424847;
+  --inverse-surface: #E0E3E2;
+  --inverse-on-surface: #2D3131;
+  --inverse-primary: #03695F;
   --scrim: rgba(0, 0, 0, 0.56);
 
   --elevation-1: 0 1px 2px rgba(0, 0, 0, 0.40), 0 1px 3px 1px rgba(0, 0, 0, 0.24);
