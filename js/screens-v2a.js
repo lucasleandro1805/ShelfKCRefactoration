@@ -336,5 +336,5 @@ Os dados são usados somente para operação, suporte, segurança e melhoria do 
 
   window.REG = window.REG || {};
   window.REG.v2a = S;
-  window.V2A_SHELL = { header, bnav };
+  window.V2A_SHELL = { header, bnav, tabShell, page, tb, loginBody };
 })();
