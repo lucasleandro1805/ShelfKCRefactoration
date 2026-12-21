@@ -289,4 +289,5 @@
 
   window.REG = window.REG || {};
   window.REG.v1 = S;
+  window.V1_SHELL = { toolbar, shell, drawer, ic, DRAWER };
 })();

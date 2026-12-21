@@ -24,6 +24,7 @@
     dialog: (title, msg, back, btns) => `<div class="scrim"></div><div class="dlgB" role="dialog"><h3>${esc(title)}</h3>${msg ? `<p>${esc(msg)}</p>` : ""}
       <div class="bt">${(btns || ["OK"]).map((b, i) => `<button data-go="${i === (btns || ["OK"]).length - 1 ? back : back}" data-toast="${esc(b)}">${esc(b)}</button>`).join("")}</div></div>`,
   };
+  window.STATE_KIT = { dom, hide, over, OV, quotes, ic, esc };
   const inline = (html, body) => dom(html, (d) => { const b = d.querySelector(".pb, .body"); if (b) b.innerHTML = body; });
   const spinner = `<div class="empty2"><span class="spin"></span></div>`;
 
@@ -42,7 +43,7 @@
 
   // ---------- desenhos específicos ----------
   const tabs = (a, b, on) => `<div class="tabsW"><button class="${on === 0 ? "on" : ""}">${a}</button><button class="${on === 1 ? "on" : ""}">${b}</button></div>`;
-  const fieldErr = (html, idx, msg) => dom(html, (d) => { const f = d.querySelectorAll(".tf2")[idx]; if (!f) return; f.classList.add("err"); f.insertAdjacentHTML("afterend", `<div class="errA" style="margin:-8px 0 10px 18px">${msg}</div>`); });
+  const fieldErr = (html, idx, msg) => dom(html, (d) => { const f = d.querySelectorAll(".tf2")[idx]; if (!f) return; f.classList.add("err"); [...f.querySelectorAll(".icon")].filter((n) => n.textContent === "visibility").forEach((n) => n.remove()); f.insertAdjacentHTML("beforeend", `<span class="icon" style="color:#B3261E">error</span>`); f.insertAdjacentHTML("afterend", `<div class="errA" style="margin:-8px 0 10px 18px">${msg}</div>`); });
   const adfs = (html, loading) => dom(html, (d) => {
     d.querySelectorAll(".tf2, .pill-btn").forEach((n) => n.remove());
     d.querySelector(".login2 p").insertAdjacentHTML("afterend", `<div class="webA">${loading ? `<div class="bar"></div>` : ""}<b>Entrar com a conta corporativa</b><div class="fld">usuario@empresa.com.br</div><div class="fld">••••••••</div><div class="btn">Entrar</div><small>Página do provedor de identidade da empresa (SAML/ADFS)</small></div>`);
@@ -50,10 +51,10 @@
   const SPEC = {
     login: {
       modoAdfs: (c) => adfs(SH.loginBody()), saasRedirecionaAdfs: (c) => adfs(SH.loginBody()), adfsCarregando: (c) => adfs(SH.loginBody(), true),
-      erroSenha: () => fieldErr(SH.loginBody(), 1, "Senha inválida"),
-      erroUsuario: () => fieldErr(SH.loginBody(), 0, "Usuário incorreto"),
-      erroUsuarioSenha: () => fieldErr(fieldErr(SH.loginBody(), 0, "Usuário incorreto"), 1, "Senha inválida"),
-      dialogSugerirTrocaAmbiente: () => over(SH.loginBody(), OV.dialog("Problemas ao acessar?", "Se não conseguir entrar, confirme se o ambiente está correto. Você pode alterar agora ou continuar.", "login", ["Continuar", "Trocar ambiente"]).replace(/data-go="login" data-toast="Trocar ambiente"/, 'data-go="ambiente"')),
+      erroSenha: () => fieldErr(SH.loginBody({ filled: true }), 1, "Senha inválida"),
+      erroUsuario: () => fieldErr(SH.loginBody({ filled: true }), 0, "Usuário incorreto"),
+      erroUsuarioSenha: () => fieldErr(fieldErr(SH.loginBody({ filled: true }), 0, "Usuário incorreto"), 1, "Senha inválida"),
+      dialogSugerirTrocaAmbiente: () => over(SH.loginBody({ filled: true }), OV.dialog("Problemas ao acessar?", "Se não conseguir entrar, confirme se o ambiente está correto. Você pode alterar agora ou continuar.", "login", ["Continuar", "Trocar ambiente"]).replace(/data-go="login" data-toast="Trocar ambiente"/, 'data-go="ambiente"')),
       tecladoAberto: () => over(SH.loginBody(), `<div class="kbA">${"qwertyuiop asdfghjkl zxcvbnm".split(" ").map((r) => `<div>${[...r].map((k) => `<span>${k}</span>`).join("")}</div>`).join("")}</div>`),
     },
     onboarding: { termosNaoAceitos: (c) => draw("onboardingTermos", c, "termosNaoAceitos"), termosAceitos: (c) => draw("onboardingTermos", c, "termosAceitos") },

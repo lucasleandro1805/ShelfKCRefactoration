@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Conferência</title></head><body>
+<!-- Conferência automática: renderiza telas e estados e lista problemas.
+     Uso: tools/check.html?ids=a,b,c (vazio = todas) · resultado em JSON no elemento pre#out -->
+<script src="../js/mock.js?v=3"></script>
+<script src="../js/ui.js?v=3"></script>
+<script src="../js/screens.js?v=3"></script>
+<script src="../js/screens-v1.js?v=3"></script>
+<script src="../js/screens-novo-cartazes.js?v=3"></script>
+<script src="../js/novo/a.js?v=3"></script>
+<script src="../js/novo/b.js?v=3"></script>
+<script src="../js/novo/c.js?v=3"></script>
+<script src="../js/novo/d.js?v=3"></script>
+<script src="../js/screens-v2a.js?v=3"></script>
+<script src="../js/redraw/_api.js?v=3"></script>
+<script src="../js/redraw/inicio.js?v=3"></script>
+<script src="../js/redraw/cartazes.js?v=3"></script>
+<script src="../js/redraw/etiquetas.js?v=3"></script>
+<script src="../js/redraw/auditoria.js?v=3"></script>
+<script src="../js/redraw/esl.js?v=3"></script>
+<script src="../js/redraw/operacoes.js?v=3"></script>
+<script src="../js/inventory.js?v=3"></script>
+<script src="../js/gen-layouts.js?v=3"></script>
+<script src="../js/inventory-stubs.js?v=3"></script>
+<script src="../js/v2a-states.js?v=3"></script>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search), only = (q.get("ids") || "").split(",").filter(Boolean);
+  const out = { renders: 0, errors: [], brokenLinks: [], banners: [], unclickable: [], dupIds: [], screens: 0 };
+  for (const v of ["v1", "v2a", "novo"]) {
+    const L = window.REG[v], ids = new Set(L.map((s) => s.id)), seen = {};
+    for (const s of L) {
+      seen[s.id] = (seen[s.id] || 0) + 1; if (seen[s.id] === 2) out.dupIds.push(v + ":" + s.id);
+      if (only.length && !only.includes(s.id)) continue;
+      out.screens++;
+      if (s.fromXml || s.stub) out.banners.push(v + ":" + s.id + " (tela ainda gerada do XML)");
+      for (const st of s.states || ["conteudo"]) {
+        out.renders++;
+        let h = "";
+        try { h = s.render({ state: st, ver: v, brandName: "Pricefy", printer: "ok", theme: "light", brand: "pricefy", store: "02 · Doutor Silvio de Campos" }); }
+        catch (e) { out.errors.push(v + ":" + s.id + ":" + st + " → " + e.message); continue; }
+        if (typeof h !== "string") { out.errors.push(v + ":" + s.id + ":" + st + " → render não devolveu texto"); continue; }
+        if (s.implStates && !s.implStates.includes(st) && !(s.gen && s.gen.states && s.gen.states[st])) out.banners.push(v + ":" + s.id + ":" + st);
+        h.replace(/data-go="([^"]*)"/g, (m, g) => { if (g && g !== "back" && !ids.has(g)) out.brokenLinks.push(v + ":" + s.id + ":" + st + " → " + g); });
+        const t = document.createElement("template"); t.innerHTML = h;
+        t.content.querySelectorAll("button, a").forEach((b) => {
+          if (b.disabled || b.closest("[data-go],[data-toast]") || b.querySelector("[data-go],[data-toast]") || b.hasAttribute("data-print-btn") || b.closest("[data-select]")) return;
+          out.unclickable.push(v + ":" + s.id + ":" + st + " → " + (b.textContent || b.getAttribute("aria-label") || "").trim().slice(0, 40));
+        });
+      }
+    }
+  }
+  ["errors", "brokenLinks", "banners", "unclickable"].forEach((k) => (out[k] = [...new Set(out[k])]));
+  const pre = document.createElement("pre"); pre.id = "out"; pre.textContent = JSON.stringify(out, null, 1); document.body.appendChild(pre);
+})();
+</script></body></html>

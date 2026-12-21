@@ -27,15 +27,19 @@
     <button class="amb" data-go="ambiente">${ic("sync")}Ambiente</button>
     <h1>Vamos<br>começar?</h1>
     <p>Informe seu e-mail e senha para entrar. Se não conseguir acessar, verifique o ambiente.</p>
-    <div class="tf2 focus"><span class="lbl">E-mail</span>${ic("person")}<input value="${M.user.email}"></div>
-    <div class="tf2">${ic("lock")}<input type="password" placeholder="Senha">${ic("visibility")}</div>
+    ${o.filled ? `<div class="tf2 focus"><span class="lbl">E-mail</span>${ic("person")}<input value="${M.user.email}"></div>
+    <div class="tf2"><span class="lbl">Senha</span>${ic("lock")}<input type="password" value="exemplo">${ic("visibility")}</div>`
+    : `<div class="tf2">${ic("person")}<input placeholder="E-mail" aria-label="E-mail"></div>
+    <div class="tf2">${ic("lock")}<input type="password" placeholder="Senha" aria-label="Senha">${ic("visibility")}</div>`}
     <button class="pill-btn" data-go="loja">Entrar</button>
     <div class="vr">v${M.version.v2a}</div></div>${o.overlay || ""}</div>`;
 
-  add({ id: "login", group: "Acesso", title: "Login", cls: "v2.pricefy.ui.activities.login.LoginActivity", ref: "assets/v2-atual/login.png", render: () => loginBody() });
+  add({ id: "login", group: "Acesso", title: "Login", cls: "v2.pricefy.ui.activities.login.LoginActivity", ref: "assets/v2-atual/real/login.jpg",
+    refs: { erroUsuarioSenha: "assets/v2-atual/real/loginErroUsuarioSenha.jpg", dialogSugerirTrocaAmbiente: "assets/v2-atual/real/problemasAcesso.jpg" }, render: () => loginBody() });
 
   add({
-    id: "ambiente", group: "Acesso", title: "Ambiente de acesso", cls: "v2.pricefy.ui.activities.login.SelectServerDialogFragment (diálogo, aberto pelo botão Ambiente do login)", ref: "assets/v2-atual/ambiente.png",
+    id: "ambiente", group: "Acesso", title: "Ambiente de acesso", cls: "v2.pricefy.ui.activities.login.SelectServerDialogFragment (diálogo, aberto pelo botão Ambiente do login)", ref: "assets/v2-atual/real/ambiente.jpg",
+    refs: { botaoDesabilitado: "assets/v2-atual/real/ambienteVazio.jpg", erroAmbienteInvalido: "assets/v2-atual/real/ambienteInvalido.jpg" },
     states: ["conteudo", "botaoDesabilitado", "erroAmbienteInvalido"],
     render: (ctx) => {
       const st = ctx.state, empty = st === "botaoDesabilitado", err = st === "erroAmbienteInvalido";
@@ -92,7 +96,7 @@ Os dados são usados somente para operação, suporte, segurança e melhoria do 
     <label class="ob-check"><input type="checkbox" data-enable="#obNext" ${checked ? "checked" : ""}><span>Li e concordo com os termos e condições de uso, incluindo a coleta de dados de uso descrita acima.</span></label>`;
   ["onboarding", "onboardingPasso1", "onboardingPasso2", "onboardingPasso3"].forEach((id) => add(obStep(id)));
   add({
-    id: "onboardingTermos", group: "Acesso", title: "Termos e condições de uso", ref: "assets/v2-atual/real/onboardingTermos.jpg", cls: "v2.pricefy.ui.activities.splash.OnboardingTermsFragment",
+    id: "onboardingTermos", group: "Acesso", title: "Termos e condições de uso", ref: "assets/v2-atual/real/onboardingTermos.jpg", refs: { termosAceitos: "assets/v2-atual/real/onboardingTermosAceitos.jpg" }, cls: "v2.pricefy.ui.activities.splash.OnboardingTermsFragment",
     states: ["termosNaoAceitos", "termosAceitos"],
     render: (ctx) => obShell("onboardingTermos", obTermsBody(ctx.state === "termosAceitos"), { disabled: ctx.state !== "termosAceitos" }),
   });

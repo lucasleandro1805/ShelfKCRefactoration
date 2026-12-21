@@ -111,6 +111,13 @@
 <script src="js/novo/c.js?v=3"></script>
 <script src="js/novo/d.js?v=3"></script>
 <script src="js/screens-v2a.js?v=3"></script>
+<script src="js/redraw/_api.js?v=3"></script>
+<script src="js/redraw/inicio.js?v=3"></script>
+<script src="js/redraw/cartazes.js?v=3"></script>
+<script src="js/redraw/etiquetas.js?v=3"></script>
+<script src="js/redraw/auditoria.js?v=3"></script>
+<script src="js/redraw/esl.js?v=3"></script>
+<script src="js/redraw/operacoes.js?v=3"></script>
 <script src="js/inventory.js?v=3"></script>
 <script src="js/gen-layouts.js?v=3"></script>
 <script src="js/inventory-stubs.js?v=3"></script>
@@ -180,7 +187,8 @@
     // Captura real ao lado (quando existe) para comparar com a reprodução
     // A coluna fica fixa (o aparelho não pula de lugar entre telas com e sem captura)
     $("refdev").parentElement.hidden = st.cmp !== "1";
-    $("refscreen").innerHTML = s.ref ? `<img src="${s.ref}" alt="Captura real">`
+    const refImg = (s.refs && s.refs[st.state]) || s.ref;
+    $("refscreen").innerHTML = refImg ? `<img src="${refImg}" alt="Captura real">`
       : `<div class="placeholder"><span class="icon">image_not_supported</span><strong>Sem captura desta tela</strong><div>Para comparar, tire um print no emulador e salve em assets/${st.ver === "v1" ? "v1" : "v2-atual"}/.</div></div>`;
     $("devlabel").textContent = `${VER_NAME[st.ver]} · reprodução navegável`;
     fit(); save();
