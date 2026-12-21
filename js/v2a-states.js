@@ -271,7 +271,7 @@
   const menu1 = (c, from) => { const m = V1.find((x) => x.id === "menu"); return (m._orig || m.render)({ ...c, state: "conteudo", from: V1.some((x) => x.id === from) ? from : "atividades" }); };
   const ativ = (c, fn) => dom(draw1("atividades", c, "conteudo"), fn);
   const onlyGroup = (title) => (c) => ativ(c, (d) => { let keep = false; [...d.querySelector(".body").children].forEach((n) => { if (n.classList.contains("sec")) keep = n.textContent.includes(title); if (!keep) n.remove(); }); });
-  const sinal = `<div style="margin:12px;background:#fff;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.2);padding:14px 16px;display:flex;align-items:center;gap:12px"><span class="icon" style="color:#E65100">event_busy</span><div style="flex:1;font-size:14px;color:#444">Veja sinalizações vencidas e próximas do vencimento.</div><button data-go="sinalizacoes" style="border:0;background:none;color:#0B877D;font:500 14px Roboto">Ver mais</button></div>`;
+  const sinal = `<div style="margin:12px;background:#fff;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.2);padding:14px 16px;display:flex;align-items:center;gap:12px"><span class="icon" style="color:#E65100">event_busy</span><div style="flex:1;font-size:14px;color:#444">Veja sinalizações vencidas e próximas do vencimento.</div><button data-go="vencimentos" style="border:0;background:none;color:#0B877D;font:500 14px Roboto">Ver mais</button></div>`;
   const tagRows = (swipe) => [["ARROZ TIO JOÃO TIPO 1 5KG", "Etiqueta Média · 7896006716112"], ["FEIJÃO CARIOCA KICALDO 1KG", "Etiqueta Pequena · 7896116900029"], ["CAFÉ PILÃO TRADICIONAL 500G", "Etiqueta Média · 7896089011983"]]
     .map(([n, d], i) => `<div style="position:relative;overflow:hidden;border-bottom:1px solid #eee">${swipe && !i ? `<button data-go="etiquetas" data-toast="Etiqueta excluída" aria-label="Excluir" style="position:absolute;right:0;top:0;bottom:0;width:72px;border:0;background:#E53935;color:#fff"><span class="icon">delete</span></button>` : ""}<button class="row1" data-go="etiqueta" style="${swipe && !i ? "transform:translateX(-72px);" : ""}background:#fff;width:100%"><div class="m"><b style="font-weight:500;color:#333">${n}</b><div class="s">${d}</div></div></button></div>`).join("");
   const SPEC1 = {
@@ -298,7 +298,7 @@
       lojaUnica: (c) => hide(menu1(c, "atividades"), ['.links [data-go="loja"]']),
       nomeLoja: (c) => menu1(c, "atividades"),
       trocarBandeira: (c) => draw1("bandeira", c), dialogSelecionarLoja: (c) => draw1("loja", c), dialogTrocarLoja: (c) => draw1("loja", c),
-      toolbarImpressao: (c) => dom(draw1("etiquetas", c), (d) => d.querySelector(".tb").insertAdjacentHTML("beforeend", `<button data-go="imprimirFormatoEtiquetas" data-toast="Imprimir" aria-label="Imprimir"><span class="icon">print</span></button>`)),
+      toolbarImpressao: (c) => dom(draw1("etiquetas", c), (d) => d.querySelector(".tb").insertAdjacentHTML("beforeend", `<button data-go="etiquetasImprimirFormato" data-toast="Imprimir" aria-label="Imprimir"><span class="icon">print</span></button>`)),
       toolbarFacing: (c) => draw1("facing", c),
       imprimirSemAssistente: (c) => draw1("etiquetasImprimirFormato", c),
       toolbarSemAcoes: (c) => draw1("atividades", c, "conteudo"),
@@ -358,4 +358,31 @@
     };
     s.implStates = [...s.states];
   });
+
+  // Última passada: todo botão ou link sem ação ganha o comportamento que tem no app
+  // (aba muda o estado da tela, filtro abre Filtros, o resto mostra a mensagem do app).
+  const TABS = [[/^(aba 1|avulsos)$/i, /avuls|aba1/i], [/^(aba 2|lotes)$/i, /lote|aba2/i], [/^pendentes$/i, /pendent/i], [/^conclu/i, /conclu/i]];
+  const MSG = [[/^conectar$/i, "Conectando à impressora…"], [/^conectado$/i, "Impressora já conectada"], [/^[+]$/, "Quantidade aumentada"], [/^[−-]$/, "Quantidade diminuída"],
+    [/^download$/i, "PDF salvo em Downloads"], [/flashlight|lanterna/i, "Lanterna ligada"]];
+  const wire = (html, s, ver) => {
+    if (typeof html !== "string" || !/<(button|a)\b/.test(html)) return html;
+    const t = document.createElement("template"); t.innerHTML = html; let changed = false;
+    t.content.querySelectorAll("button, a").forEach((b) => {
+      if (b.disabled || b.closest("[data-go],[data-toast],[data-state],[data-select]") || b.querySelector("[data-go],[data-toast]") || b.hasAttribute("data-print-btn")) return;
+      const label = (b.textContent || b.getAttribute("aria-label") || "").replace(/\s+/g, " ").trim(), bare = label.replace(/^[a-z_]+ /, "");
+      changed = true;
+      if (/filtro/i.test(label) && window.REG[ver].some((x) => x.id === "filtros")) return b.setAttribute("data-go", "filtros");
+      const tab = TABS.find(([re]) => re.test(bare));
+      const st = tab && (s.states || []).find((x) => tab[1].test(x));
+      if (st) return b.setAttribute("data-state", st);
+      const m = MSG.find(([re]) => re.test(bare) || re.test(label));
+      b.setAttribute("data-toast", m ? m[1] : tab ? "Aba " + bare + " aberta" : bare || "Feito");
+    });
+    return changed ? t.innerHTML : html;
+  };
+  [["v2a", R], ["v1", V1]].forEach(([ver, list]) => list.forEach((s) => {
+    if (s.fromXml || s.stub || s._wired) return;
+    const r = s.render; s._wired = true;
+    s.render = (ctx) => wire(r(ctx), s, ver);
+  }));
 })();

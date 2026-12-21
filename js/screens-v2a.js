@@ -313,7 +313,7 @@ Os dados são usados somente para operação, suporte, segurança e melhoria do 
   const scanner = (o = {}) => `<div class="v2a"><div class="scA">
     <div class="top"><button data-go="back" aria-label="Voltar">${ic("arrow_back")}</button>${o.search === false ? "" : `<button data-toast="Digitar código" aria-label="Buscar">${ic("search")}</button>`}<button data-toast="Lanterna" aria-label="Lanterna">${ic("flashlight_on")}</button>${o.search === false ? "" : `<button data-toast="Galeria" aria-label="Galeria">${ic("add_photo_alternate")}</button>`}</div>
     ${o.hint === false ? "" : `<div class="hint">Aponte a câmera para o código de barras</div>`}
-    <div class="zm" style="${o.panel ? "bottom:auto;top:58%" : ""}"><button class="on">1x</button><button>2</button><button>3</button></div>
+    <div class="zm" style="${o.panel ? "bottom:auto;top:58%" : ""}"><button class="on" data-toast="Zoom 1x">1x</button><button data-toast="Zoom 2x">2</button><button data-toast="Zoom 3x">3</button></div>
     ${o.panel || ""}</div></div>`;
   add({ id: "leitorCartaz", group: "Cartazes", title: "Leitor de código (cartaz)", ref: R("leitorCartaz"), cls: "util/mlKit/MLKitScannerActivity (Novo cartaz)",
     notes: ["No emulador (Android 37) a câmera fecha o app: NullPointerException em MLKitScannerActivity.bindPreviewUseCase (Dynamic range profile 8192)."],

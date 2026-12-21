@@ -109,6 +109,8 @@
   // Navegação: qualquer elemento com data-go avisa o protótipo (index.html) ou navega sozinho.
   document.addEventListener("click", (e) => {
     if (window.SELECT_CLICK && window.SELECT_CLICK(e)) return;
+    const stEl = e.target.closest("[data-state]");
+    if (stEl && !e.target.closest("[data-go]")) { e.preventDefault(); if (stEl.dataset.toast && parent !== window) parent.postMessage({ type: "toast", text: stEl.dataset.toast }, "*"); return parent !== window && parent.postMessage({ type: "state", state: stEl.dataset.state }, "*"); }
     const el = e.target.closest("[data-go]");
     if (!el) return window.INTERACT && window.INTERACT(e, CURRENT);
     // botão dentro de uma área clicável: vale a ação do botão (como no Android)

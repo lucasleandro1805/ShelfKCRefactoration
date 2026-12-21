@@ -44,7 +44,7 @@
         h.replace(/data-go="([^"]*)"/g, (m, g) => { if (g && g !== "back" && !ids.has(g)) out.brokenLinks.push(v + ":" + s.id + ":" + st + " → " + g); });
         const t = document.createElement("template"); t.innerHTML = h;
         t.content.querySelectorAll("button, a").forEach((b) => {
-          if (b.disabled || b.closest("[data-go],[data-toast]") || b.querySelector("[data-go],[data-toast]") || b.hasAttribute("data-print-btn") || b.closest("[data-select]")) return;
+          if (b.disabled || b.closest("[data-go],[data-toast],[data-state]") || b.querySelector("[data-go],[data-toast]") || b.hasAttribute("data-print-btn") || b.closest("[data-select]")) return;
           out.unclickable.push(v + ":" + s.id + ":" + st + " → " + (b.textContent || b.getAttribute("aria-label") || "").trim().slice(0, 40));
         });
       }
