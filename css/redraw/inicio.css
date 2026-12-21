@@ -1,0 +1,250 @@
+/* Estilos das telas redesenhadas: inicio (prefixo ini-) */
+
+/* ---------- comuns ---------- */
+.ini-splash { flex: 1; background: #fff; display: grid; place-items: center; height: 100%; }
+.ini-spin { width: 28px; height: 28px; border-radius: 50%; border: 3px solid #CFE9E5; border-top-color: #0B877D; display: inline-block; animation: spin 1s linear infinite; flex: none; }
+.ini-spin.big { width: 40px; height: 40px; border-width: 4px; }
+.ini-prog { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 6; background: #fff; display: flex; align-items: center; gap: 20px; padding: 22px 24px; width: 76%; color: #494949; font: 400 16px Roboto, sans-serif; box-shadow: 0 4px 14px rgba(0,0,0,.3); border-radius: 2px; }
+.ini-blank { height: 100%; }
+
+/* PopupDialog (priceComponents) */
+.ini-pop { position: absolute; left: 32px; right: 32px; top: 50%; transform: translateY(-50%); z-index: 6; background: #fff; border-radius: 16px; padding: 22px 20px 18px; display: flex; flex-direction: column; align-items: center; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,.3); font-family: Roboto, sans-serif; }
+.ini-pop .ini-pop-i { font-size: 52px; color: var(--pc); }
+.ini-pop b { font: 700 20px Roboto; color: var(--pc); margin: 6px 0 8px; }
+.ini-pop p { margin: 0 0 18px; font-size: 16px; line-height: 22px; color: #494949; }
+.ini-pop .bt { display: flex; gap: 12px; width: 100%; justify-content: center; }
+.ini-pop .bt button { height: 44px; border: 0; border-radius: 22px; padding: 0 20px; font: 700 14px Roboto; cursor: pointer; }
+.ini-pop .bt .fill { background: var(--pc); color: #fff; flex: 1; max-width: 200px; }
+.ini-pop .bt .txt { background: none; color: var(--pc); }
+
+/* Diálogo Material 3 (MaterialAlertDialog) */
+.ini-m3d { position: absolute; left: 24px; right: 24px; top: 50%; transform: translateY(-50%); z-index: 6; background: #fff; border-radius: 22px; padding: 24px 24px 14px; box-shadow: 0 8px 24px rgba(0,0,0,.3); font-family: Roboto, sans-serif; }
+.ini-m3d h3 { margin: 0 0 14px; font: 400 21px/28px Roboto; color: #333; }
+.ini-m3d p { margin: 0 0 22px; font-size: 15px; line-height: 21px; color: #555; }
+.ini-m3d .bt { display: flex; justify-content: flex-end; gap: 4px; }
+.ini-m3d .bt button { border: 0; background: none; color: #0B877D; font: 500 15px Roboto; padding: 10px 14px; cursor: pointer; }
+.ini-m3d .ini-rad { padding: 10px 0; }
+
+/* rádio e checkbox */
+.ini-rad { display: flex; align-items: center; gap: 16px; width: 100%; border: 0; background: none; font: 400 16px Roboto, sans-serif; color: #494949; padding: 12px 0; text-align: left; cursor: pointer; }
+.rd2 { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #6F6F6F; flex: none; position: relative; box-sizing: border-box; }
+.rd2.on { border-color: #0B877D; } .rd2.on::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: #0B877D; }
+.rd2.y.on { border-color: #F19718; } .rd2.y.on::after { background: #F19718; }
+.ck2 { width: 20px; height: 20px; border-radius: 3px; border: 2px solid #6F6F6F; flex: none; display: grid; place-items: center; box-sizing: border-box; }
+.ck2.on { background: #F19718; border-color: #F19718; color: #fff; } .ck2 .icon { font-size: 16px; }
+
+/* ---------- Acesso ---------- */
+.v1 .ini-srv { padding: 0 20px; display: flex; flex-direction: column; gap: 24px; }
+.v1 .ini-srv img { width: 180px; align-self: center; margin: 80px 0 60px; }
+.v1 .ini-tferr { border-color: #D32F2F; } .v1 .ini-tferr .lbl { color: #D32F2F; }
+.v1 .ini-errtxt { color: #D32F2F; font-size: 12px; margin: -20px 0 0 14px; }
+.ini-flag { height: 100%; background: #fff; display: flex; flex-direction: column; border-top: 24px solid #BAE5DF; }
+.ini-flag-t { padding: 16px; font: 700 14px Roboto; color: #494949; }
+.ini-flag-l { flex: 1; overflow: auto; padding: 0 16px; }
+.ini-flag-l .ini-rad { border-bottom: 1px solid #EEE; padding: 14px 0; }
+.ini-flag-b { margin: 16px; height: 48px; border: 0; border-radius: 24px; background: #03605A; color: #fff; font: 500 14px Roboto; letter-spacing: .5px; cursor: pointer; }
+
+/* ---------- Menu (v2 atual) ---------- */
+.ini-grid { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; background: #fff; border-radius: 24px 24px 0 0; padding: 22px 12px 16px; box-shadow: 0 -4px 16px rgba(0,0,0,.2); }
+.ini-grid .g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 4px; }
+.ini-grid .g button { border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 500 12px Roboto; color: #444; cursor: pointer; text-align: center; }
+.ini-grid .g .t { width: 52px; height: 52px; border-radius: 16px; background: #E9F5F3; display: grid; place-items: center; color: #0B877D; }
+.ini-grid .dots { display: flex; justify-content: center; gap: 6px; margin-top: 18px; }
+.ini-grid .dots i { width: 8px; height: 8px; border-radius: 50%; background: #BDBDBD; } .ini-grid .dots i.on { background: #0B877D; width: 20px; border-radius: 4px; }
+
+/* ---------- Atividades (v2 atual) ---------- */
+.ini-tabs { display: flex; background: #fff; border-bottom: 3px solid #E6E6E6; position: sticky; top: 0; z-index: 2; }
+.ini-tabs button { flex: 1; height: 48px; border: 0; background: none; font: 500 15px Roboto; color: #555; position: relative; cursor: pointer; }
+.ini-tabs button.on { color: #333; } .ini-tabs button.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 3px; background: #0B877D; }
+.v2a .body.flush:has(.ini-tabs) { background: #FAFAFA; display: flex; flex-direction: column; }
+.v2a .body.flush > .ini-tabs ~ .empty2 { flex: 1; height: auto; }
+.ini-acl { padding: 4px 16px 16px; }
+.ini-day { font: 700 14px Roboto; color: #494949; margin: 14px 2px 8px; }
+.ini-ac { display: grid; grid-template-columns: 44px 1fr auto; grid-template-areas: "i m s" "p p p" "b b b"; gap: 8px 12px; width: 100%; text-align: left; border: 1px solid #E6E6E6; background: #fff; border-radius: 16px; padding: 14px; margin-bottom: 10px; font-family: Roboto, sans-serif; cursor: pointer; }
+.ini-ac .ini-ic { grid-area: i; } .ini-ac .m { grid-area: m; min-width: 0; } .ini-ac .ini-chip { grid-area: s; align-self: start; }
+.ini-ac .pl { grid-area: p; } .ini-ac .ini-bar { grid-area: b; }
+.ini-ac .m b, .ini-pc .m b { display: block; font: 700 15px/20px Roboto; color: #2E2E2E; }
+.ini-ac .dt, .ini-pc .dt { display: flex; align-items: center; gap: 4px; font-size: 13px; color: #777; margin-top: 2px; } .ini-ac .dt .icon, .ini-pc .dt .icon { font-size: 15px; }
+.ini-ic { width: 44px; height: 44px; border-radius: 12px; background: #E9F5F3; color: #0B877D; display: grid; place-items: center; flex: none; }
+.ini-ic.ok { background: #E3F6E8; color: #0CA72E; } .ini-ic.sm { width: 32px; height: 32px; border-radius: 50%; background: #EEE; color: #777; } .ini-ic.sm .icon { font-size: 18px; }
+.ini-ic.big { width: 84px; height: 84px; border-radius: 50%; } .ini-ic.big .icon { font-size: 48px; }
+.ini-chip { display: inline-block; font: 500 12px Roboto; color: #494949; background: #F0F0F0; border-radius: 12px; padding: 3px 10px; white-space: nowrap; }
+.ini-chip.ok { background: #E3F6E8; color: #0CA72E; }
+.pl { display: flex; justify-content: space-between; font: 500 13px Roboto; color: #5F5F5F; }
+.ini-bar { display: block; height: 8px; border-radius: 4px; background: #E6E6E6; overflow: hidden; } .ini-bar i { display: block; height: 100%; background: #0B877D; border-radius: 4px; }
+
+/* páginas de detalhe */
+.v2a .pb.ini-det { background: #FAFAFA; padding: 16px 16px 24px; }
+.ini-card { background: #fff; border: 1px solid #E6E6E6; border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; font-family: Roboto, sans-serif; }
+.ini-pc .h { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; } .ini-pc .h .m { flex: 1; min-width: 0; }
+.ini-pc .pl { margin-bottom: 6px; } .ini-pc p { margin: 14px 0 0; font-size: 14px; line-height: 20px; color: #494949; }
+.ini-sl { font: 700 16px Roboto; color: #494949; margin: 18px 2px 10px; }
+.ini-step { display: flex; align-items: center; gap: 12px; padding: 8px 0; font-size: 14px; color: #494949; }
+.ini-step i { width: 18px; height: 18px; border-radius: 50%; background: #E6E6E6; flex: none; position: relative; } .ini-step i::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: #777; }
+.ini-info { display: flex; gap: 12px; align-items: center; } .ini-info b { display: block; font-size: 14px; color: #494949; } .ini-info small { color: #919191; font-size: 12px; }
+.ini-lot { padding: 4px 0 12px; border-bottom: 1px solid #EEE; margin-bottom: 10px; }
+.ini-lot .dt { display: flex; align-items: center; gap: 6px; color: #919191; font-size: 13px; } .ini-lot .dt .icon { font-size: 16px; }
+.ini-lot .r { display: flex; gap: 12px; align-items: center; margin-top: 6px; } .ini-lot .r .m { flex: 1; } .ini-lot b { display: block; font: 500 14px Roboto; color: #494949; } .ini-lot small { color: #919191; font-size: 12px; }
+.ini-lot .q { font: 700 14px Roboto; color: #494949; }
+.ini-lb { margin-top: 10px; width: 100%; height: 40px; border-radius: 20px; border: 1px solid #ABABAB; background: #fff; font: 700 14px Roboto; color: #494949; cursor: pointer; }
+.ini-tot { display: flex; justify-content: space-between; font-size: 14px; color: #494949; padding-top: 2px; }
+.ini-foot { padding: 12px 16px 16px; background: #fff; border-top: 1px solid #EEE; flex: none; }
+.ini-btn { width: 100%; height: 56px; border: 0; border-radius: 16px; background: #0B877D; color: #fff; font: 700 16px Roboto; cursor: pointer; }
+.ini-btn:disabled { opacity: .5; }
+.ini-rem { display: flex; gap: 12px; align-items: flex-start; } .ini-rem b { display: block; font-size: 15px; color: #494949; } .ini-rem small { display: block; font-size: 13px; line-height: 18px; color: #5F5F5F; margin-top: 2px; }
+.ini-rem .ini-ic { background: #FFF4E0; color: #E39200; }
+.ini-sum b { font-size: 14px; color: #494949; } .ini-sum .big { font: 700 22px Roboto; color: #494949; margin: 2px 0; } .ini-sum small { display: block; color: #919191; font-size: 12px; margin-bottom: 8px; }
+.ini-dep { font: 700 14px Roboto; color: #494949; margin: 14px 0 8px; }
+.ini-sel { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; border: 1px solid #D0D0D0; background: #fff; border-radius: 12px; padding: 12px; margin-bottom: 8px; font-family: Roboto, sans-serif; cursor: pointer; }
+.ini-sel.off { opacity: .55; background: #F4F4F4; }
+.ini-sel .ck { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #777; display: grid; place-items: center; flex: none; box-sizing: border-box; }
+.ini-sel .ck.on { background: #0B877D; border-color: #0B877D; color: #fff; } .ini-sel .ck .icon { font-size: 16px; }
+.ini-sel b { display: block; font: 700 14px Roboto; color: #494949; } .ini-sel small { color: #5F5F5F; font-size: 12px; }
+.ini-load { display: grid; place-items: center; padding: 40px 0; }
+.ini-done { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 28px 0 18px; } .ini-done h2 { margin: 0; font: 700 22px Roboto; color: #494949; }
+.ini-kv .r { display: flex; align-items: center; gap: 12px; padding: 8px 0; } .ini-kv .r .l { flex: 1; font-size: 14px; color: #5F5F5F; } .ini-kv .r b { font-size: 14px; color: #494949; }
+.ini-kv > i { display: block; height: 1px; background: #E6E6E6; }
+.ini-pill { border: 1px solid #ABABAB; border-radius: 14px; padding: 2px 12px; font-size: 12px; color: #494949; }
+
+/* ---------- Vencimentos (SignsActivity) ---------- */
+.v1 .ini-sgtb { height: 56px; background: #F4FBF8; display: flex; align-items: center; padding: 0 16px; flex: none; } .v1 .ini-sgtb .t { font: 500 20px Roboto; color: #333; }
+.v1 .ini-sgt { display: flex; background: #F4FBF8; min-height: 48px; flex: none; border-bottom: 1px solid #E3E3E3; }
+.v1 .ini-sgt button { flex: 1; border: 0; background: none; display: flex; align-items: center; justify-content: center; gap: 8px; font: 400 16px Roboto; color: #005F56; position: relative; cursor: pointer; }
+.v1 .ini-sgt button.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #0B877D; }
+.v1 .ini-sgt .n { min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: #E5E5E5; color: #494949; font: 700 12px/24px Roboto; box-sizing: border-box; }
+.v1 .ini-sgb { background: #E0F7F7; padding: 12px 16px; }
+.v1 .ini-sgc { display: flex; justify-content: space-between; align-items: center; width: 100%; background: #fff; border: 0; border-radius: 4px; padding: 20px 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.2); font: 400 16px Roboto; color: #494949; cursor: pointer; }
+.v1 .ini-sgc b { color: #0B877D; } .v1 .ini-sgc.dis, .v1 .ini-sgc.dis b { color: #E5E5E5; cursor: default; }
+
+/* EmptyDashboardFragment */
+.v1 .ini-ed { height: 100%; background: #E5E5E5; display: flex; flex-direction: column; }
+.v1 .ini-ed .sun { height: 45%; background: linear-gradient(180deg, #FDB46C 0%, #F67F5E 45%, #7A4F8C 100%); display: grid; place-items: center; }
+.v1 .ini-ed .t { padding: 28px 16px; text-align: center; font: 400 20px Roboto; color: #494949; }
+
+/* ---------- Consulta / Comunicados ---------- */
+.ini-cq { height: 100%; background: #E5E5E5; position: relative; display: flex; flex-direction: column; font-family: Roboto, sans-serif; }
+.ini-cq.w { background: #fff; }
+.ini-cqt { font: 700 16px Roboto; color: #494949; padding: 16px 16px 8px; }
+.ini-cqr { display: flex; align-items: center; border-bottom: 1px solid #CCC; background: #fff; margin: 0 16px; }
+.ini-cq:not(.w) .ini-cqr { background: transparent; }
+.ini-cqr .g { flex: 1; border: 0; background: none; text-align: left; font: 400 18px Roboto; color: #000; padding: 14px 0; cursor: pointer; }
+.ini-cqr .x { border: 0; background: none; color: #000; width: 40px; height: 40px; cursor: pointer; } .ini-cqr .x .icon { font-size: 18px; }
+.ini-cqe { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; padding: 0 32px 80px; color: #494949; }
+.ini-cqe b { font: 700 18px Roboto; } .ini-cqe span { font-size: 16px; line-height: 22px; }
+.ini-efab { position: absolute; right: 16px; bottom: 16px; height: 48px; border: 0; border-radius: 16px; background: #E3EAE7; color: #0B877D; display: flex; align-items: center; gap: 8px; padding: 0 18px; font: 500 14px Roboto; box-shadow: 0 3px 6px rgba(0,0,0,.25); cursor: pointer; }
+.ini-efab .icon { font-size: 18px; }
+.ini-cl { background: #fff; }
+.ini-cr { display: flex; align-items: center; width: 100%; border: 0; border-bottom: 1px solid #CCC; background: #fff; padding: 14px 16px; text-align: left; font-family: Roboto, sans-serif; cursor: pointer; }
+.ini-cr:last-child { border-bottom: 0; }
+.ini-cr .m { flex: 1; } .ini-cr b { display: block; font: 500 16px Roboto; color: #494949; } .ini-cr small { color: #777; font-size: 14px; }
+.ini-pb { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 12px 16px; height: 48px; border: 0; border-radius: 12px; background: #FFE3D3; color: #5D4037; font: 700 15px Roboto; cursor: pointer; }
+.ini-pb .i { width: 24px; height: 24px; border-radius: 50%; background: #5D4037; color: #FFE3D3; display: grid; place-items: center; } .ini-pb .i .icon { font-size: 15px; }
+
+/* Detalhes do produto */
+.v1 .ini-pimg { height: 250px; background: #DCDCDC; display: grid; place-items: center; }
+.v1 .ini-pimg.photo { background: #F3F3F3; }
+.v1 .ini-pimg .pk { width: 130px; height: 190px; border-radius: 8px; background: linear-gradient(160deg, #1F4FA0, #0E2F6B); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; box-shadow: 4px 6px 12px rgba(0,0,0,.25); }
+.v1 .ini-pimg .pk b { font: 900 18px Roboto; color: #FFD400; } .v1 .ini-pimg .pk span { font: 700 26px Roboto; } .v1 .ini-pimg .pk small { font-size: 11px; }
+.v1 .ini-pd { background: #fff; padding: 16px; color: #494949; font-size: 14px; }
+.v1 .ini-pd .n { font: 700 18px Roboto; color: #333; } .v1 .ini-pd .c { color: #0099CC; margin: 4px 0; }
+.v1 .ini-loc { border: 0; background: none; color: #0B877D; font: 500 14px Roboto; padding: 8px 0 0; cursor: pointer; }
+.v1 .ini-dcl { background: #fff; padding: 0 12px 16px; }
+.v1 .ini-dc { border: 1px solid #DDD; border-radius: 12px; padding: 12px 14px; margin-top: 10px; font-size: 14px; color: #494949; }
+.v1 .ini-dc .p { font: 700 15px Roboto; margin: 8px 0 2px; } .v1 .ini-dc .e, .v1 .ini-dc .d { color: #777; font-size: 13px; } .v1 .ini-dc .v { margin-top: 4px; }
+.v1 .ini-nf { border: 1px solid #DDD; border-radius: 12px; padding: 22px 16px; margin-top: 10px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; color: #777; font-size: 14px; }
+.v1 .ini-nf b { color: #494949; font-size: 15px; }
+
+/* Comunicado: detalhe e assistente */
+.v1 .ini-cd { background: #fff; min-height: 100%; padding: 16px; font-family: Roboto, sans-serif; }
+.v1 .ini-cd .th { height: 200px; border-radius: 12px; background: #EEE; display: grid; place-items: center; margin-bottom: 16px; }
+.v1 .kv2 { display: flex; gap: 8px; font-size: 16px; color: #494949; padding: 6px 0; } .v1 .kv2 b:first-child { flex: none; } .v1 .kv2 b:last-child { font-weight: 700; color: #333; }
+.v1 .ini-cd .bt { display: flex; gap: 12px; margin-top: 24px; }
+.v1 .ini-cd .bt button { flex: 1; height: 48px; border-radius: 24px; font: 500 15px Roboto; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+.v1 .ini-cd .dl { background: #fff; color: #0B877D; border: 1px solid #0B877D; } .v1 .ini-cd .pr { background: #0B877D; color: #fff; border: 0; }
+.v1 .ini-as { padding: 16px; background: #fff; min-height: 100%; } .v1 .ini-as p { font-size: 18px; line-height: 24px; color: #333; margin: 4px 0 16px; }
+.v1 .ini-asc { display: flex; align-items: center; gap: 8px; border: 1px solid #DDD; border-radius: 12px; padding: 8px 8px 8px 14px; margin-bottom: 10px; }
+.v1 .ini-asc .m { flex: 1; border: 0; background: none; text-align: left; padding: 4px 0; cursor: pointer; }
+.v1 .ini-asc .m b { display: block; font: 500 15px Roboto; color: #333; } .v1 .ini-asc .m small { color: #777; }
+.v1 .ini-asc .b { width: 44px; height: 44px; border-radius: 12px; border: 0; background: #F0F0F0; color: #6D6D6D; display: grid; place-items: center; cursor: pointer; }
+.v1 .ini-asc .b.dis { color: #E1E1E1; background: #FAFAFA; }
+
+/* ---------- Histórico ---------- */
+.v1 .ini-ht1 { display: flex; background: #0B877D; position: sticky; top: 0; z-index: 2; }
+.v1 .ini-ht1 button { flex: 1; height: 48px; border: 0; background: none; color: rgba(255,255,255,.7); font: 500 14px Roboto; text-transform: uppercase; letter-spacing: .5px; position: relative; cursor: pointer; }
+.v1 .ini-ht1 button.on { color: #fff; } .v1 .ini-ht1 button.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #fff; }
+.v1 .ini-ht0 { height: 48px; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.15); flex: none; z-index: 1; }
+.ini-hl { background: #fff; min-height: calc(100% - 48px); }
+.ini-hl.w { min-height: 100%; }
+.ini-hr { display: flex; gap: 12px; width: 100%; border: 0; border-bottom: 1px solid #8F8F8F; background: #fff; padding: 12px 16px; text-align: left; font-family: Roboto, sans-serif; cursor: pointer; min-height: 72px; }
+.ini-hr .l { flex: 1; min-width: 0; } .ini-hr .l b { display: block; font: 500 16px Roboto; color: #494949; } .ini-hr .l small { display: block; font-size: 16px; color: #8F8F8F; }
+.ini-hr .ds { display: block; font-size: 14px; color: #494949; margin-top: 4px; }
+.ini-hr .rr { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; } .ini-hr .u { font-size: 16px; color: #0A786F; } .ini-hr .t { font-size: 14px; color: #0A786F; }
+.ini-ghost { cursor: default; }
+.ini-he { height: 100%; min-height: 420px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; font: 400 20px Roboto; }
+.v1 .ini-foot1 { background: #0B877D; color: #fff; text-align: center; font-size: 12px; padding: 6px; flex: none; }
+.ini-pg { display: grid; place-items: center; padding: 16px; }
+
+/* ---------- Ajuda (debug) ---------- */
+.v1 .ini-web { background: #fff; padding: 14px; font: 400 16px/22px Tahoma, Geneva, sans-serif; color: #222; min-height: 100%; }
+.v1 .ini-web .warn { color: #f00; font: 700 24px/30px Tahoma, Geneva, sans-serif; text-align: center; background: #ffe6e6; border: 3px solid #f00; padding: 14px; margin-top: 0; }
+.v1 .ini-web .vid { height: 150px; background: #222; display: grid; place-items: center; margin: 12px 0 6px; }
+.v1 .ini-lk { border: 0; background: none; color: #1A0DAB; text-decoration: underline; font: inherit; padding: 0; cursor: pointer; }
+
+/* ---------- Sem conexão ---------- */
+.v1 .ini-net { background: #E5E5E5; display: flex; flex-direction: column; }
+.v1 .ini-net .vr { font-size: 10px; color: #494949; padding: 8px 12px; }
+.v1 .ini-net .c { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 0 28px 60px; }
+.v1 .ini-net .c b { font: 700 18px Roboto; color: #0B877D; } .v1 .ini-net .c span { font-size: 18px; line-height: 24px; color: #0B877D; } .v1 .ini-net .c small { color: #F04D51; font-size: 12px; margin-top: 12px; }
+.v1 .ini-try { margin-top: 20px; width: 100%; height: 48px; border: 0; border-radius: 24px; background: #0B877D; color: #fff; font: 700 16px Roboto; cursor: pointer; }
+
+/* ---------- Scanner ML Kit ---------- */
+.v1 .ini-sc { flex: 1; height: 100%; position: relative; background: radial-gradient(ellipse at 50% 45%, #5d5a52 0%, #2c2b28 60%, #151513 100%); overflow: hidden; display: flex; flex-direction: column; }
+.v1 .ini-sc .top { display: flex; align-items: center; justify-content: center; gap: 0; margin: 20px auto 0; background: rgba(0,0,0,.45); border-radius: 28px; padding: 4px 8px; z-index: 2; }
+.v1 .ini-sc .top button { width: 48px; height: 48px; border: 0; background: none; color: #fff; display: grid; place-items: center; cursor: pointer; }
+.v1 .ini-sc .top i { width: 1px; height: 24px; background: rgba(255,255,255,.35); }
+.v1 .ini-sc .fr { position: absolute; left: 12%; right: 12%; top: 32%; height: 22%; border: 3px solid rgba(255,255,255,.9); border-radius: 12px; }
+.v1 .ini-sc .fr i { position: absolute; left: 6%; right: 6%; top: 50%; height: 2px; background: #F04D51; box-shadow: 0 0 8px #F04D51; }
+.v1 .ini-sc .zm { position: absolute; left: 0; right: 0; bottom: 150px; display: flex; justify-content: center; gap: 12px; }
+.v1 .ini-sc .zm button { width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(0,0,0,.45); color: #fff; font: 400 18px Roboto; cursor: pointer; }
+.v1 .ini-sc .zm button.on { background: rgba(11,135,125,.85); }
+.v1 .ini-sc .bt { position: absolute; left: 16px; right: 16px; bottom: 28px; display: flex; flex-direction: column; align-items: center; gap: 16px; color: #fff; font: 700 18px Roboto; text-align: center; }
+.v1 .ini-sc .fin { width: 100%; height: 48px; border: 0; border-radius: 24px; background: #0B877D; color: #fff; font: 700 16px Roboto; cursor: pointer; }
+.v1 .ini-sctb { position: relative; }
+.v1 .ini-scp { display: flex; align-items: center; justify-content: center; gap: 8px; background: rgba(255,255,255,.92); font: 500 14px Roboto; padding: 8px; }
+.v1 .ini-scpan { position: absolute; left: 16px; right: 16px; top: 58%; background: #fff; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: #494949; }
+.v1 .ini-scpan b { color: #0B877D; } .v1 .ini-scpan small { color: #777; }
+
+/* ---------- Diálogos do legado ---------- */
+.ini-ch { position: absolute; left: 28px; right: 28px; top: 50%; transform: translateY(-50%); z-index: 6; background: #fff; border-radius: 16px; padding: 22px 18px 18px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; font-family: Roboto, sans-serif; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+.ini-ch b { font: 700 16px Roboto; color: #F04D51; } .ini-ch p { margin: 0; font-size: 16px; line-height: 22px; color: #494949; }
+.ini-ch .bt { display: flex; gap: 12px; width: 100%; margin-top: 8px; }
+.ini-ch .bt button { flex: 1; height: 46px; border-radius: 23px; font: 700 14px Roboto; cursor: pointer; }
+.ini-ch .bt .l { background: #fff; color: #494949; border: 1px solid #CFCFCF; } .ini-ch .bt .r { background: #0CA72E; color: #fff; border: 0; }
+.ini-cdl { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); margin: 0 12px; z-index: 6; background: #fff; border-radius: 4px; padding: 22px 22px 16px; font-family: Roboto, sans-serif; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+.ini-cdl h3 { margin: 0 0 12px; font: 500 24px Roboto; color: #F19718; text-align: center; }
+.ini-cdl p { margin: 0 0 12px; font-size: 16px; color: #494949; text-align: center; }
+.ini-cdl .info { border-top: 1px solid #8F8F8F; border-bottom: 1px solid #8F8F8F; padding: 10px 4px; margin-bottom: 12px; font-size: 14px; color: #494949; display: flex; flex-direction: column; gap: 4px; }
+.ini-cdl .bt { display: flex; justify-content: center; gap: 12px; margin-top: 8px; }
+.ini-cdl .bt button { width: 153px; height: 60px; border-radius: 4px; font: 500 15px Roboto; cursor: pointer; }
+.ini-cdl .bt .n { background: #fff; color: #F19718; border: 0; } .ini-cdl .bt .p { background: #F19718; color: #fff; border: 0; }
+.ini-ad { position: absolute; left: 28px; right: 28px; top: 50%; transform: translateY(-50%); z-index: 6; background: #fff; border-radius: 4px; padding: 22px 24px 10px; font-family: Roboto, sans-serif; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+.ini-ad h3 { margin: 0 0 14px; font: 500 20px Roboto; color: #222; } .ini-ad p { margin: 0 0 18px; font-size: 16px; line-height: 22px; color: #555; }
+.ini-ad .bt { display: flex; justify-content: flex-end; gap: 6px; } .ini-ad .bt button { border: 0; background: none; color: #0B877D; font: 500 14px Roboto; text-transform: uppercase; padding: 10px 12px; cursor: pointer; }
+
+/* ---------- Telas de teste ---------- */
+.v1 .ini-test { background: #FAFAFA; padding: 16px; }
+.ini-pie { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid #E6E6E6; border-radius: 16px; padding: 16px; font-family: Roboto, sans-serif; }
+.ini-pie .m { flex: 1; } .ini-pie .m span { color: #2E2E2E; font-size: 15px; } .ini-pie .m b { display: block; font: 700 30px Roboto; color: #000; margin: 4px 0 10px; }
+.ini-pie .lg { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #5F5F5F; margin-top: 6px; } .ini-pie .lg i { width: 14px; height: 14px; border-radius: 50%; }
+.ini-pie .ch { width: 140px; height: 140px; border-radius: 50%; display: grid; place-items: center; } .ini-pie .ch span { width: 84px; height: 84px; border-radius: 50%; background: #fff; }
+.ini-mbtn { position: absolute; left: 0; top: 0; height: 40px; padding: 0 18px; border: 0; border-radius: 20px; background: #6750A4; color: #fff; font: 500 14px Roboto; cursor: pointer; }
+.ini-exs { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; background: #fff; border-radius: 24px 24px 0 0; padding: 12px 20px 24px; box-shadow: 0 -4px 16px rgba(0,0,0,.2); font-family: Roboto, sans-serif; }
+.ini-exs .hd { width: 32px; height: 4px; border-radius: 2px; background: #CCC; margin: 0 auto 16px; }
+.ini-exs h3 { margin: 0 0 4px; font: 400 22px Roboto; color: #222; } .ini-exs p { margin: 0; color: #555; font-size: 14px; }
+.ini-exs hr { border: 0; border-top: 1px solid #E6E6E6; margin: 16px 0 8px; }
+.ini-exs .sw, .ini-exs .cb { display: flex; align-items: center; gap: 14px; width: 100%; border: 0; background: none; padding: 12px 0; font: 400 16px Roboto; color: #333; text-align: left; cursor: pointer; }
+.ini-exs .sw span:first-child { flex: 1; }
+.ini-exs .tg { width: 52px; height: 32px; border-radius: 16px; border: 2px solid #79747E; background: #E7E0EC; position: relative; box-sizing: border-box; }
+.ini-exs .tg::after { content: ""; position: absolute; left: 6px; top: 6px; width: 16px; height: 16px; border-radius: 50%; background: #79747E; }
+.ini-exs .tf { border: 1px solid #79747E; border-radius: 4px; height: 56px; display: flex; align-items: center; padding: 0 14px; margin-top: 12px; }
+.ini-exs .tf input { flex: 1; border: 0; outline: 0; font: 400 16px Roboto; }
