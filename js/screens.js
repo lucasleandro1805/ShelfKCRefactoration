@@ -30,69 +30,66 @@
     notes: ["O estado \"Atualizando seus dados\" é a conversão única dos dados do app antigo (LegacyDataImporter)."],
   });
 
+  // Login no modelo do v2 atual (aprovado pelo usuário), com o botão de ambiente do v2 novo
+  const loginNovo = (ctx, overlay = "") => {
+    const st = ctx.state, err = st === "erro", loading = st === "carregando";
+    const banner = st === "sessaoExpirada"
+      ? `<div class="notice info">${ic("lock_clock")}<div class="txt"><div class="t1">Sua sessão expirou</div><div class="t2">Por segurança, entre novamente para continuar de onde parou.</div></div></div>`
+      : st === "offline"
+      ? `<div class="notice error">${ic("wifi_off")}<div class="txt"><div class="t1">Sem internet</div><div class="t2">Conecte-se ao Wi-Fi ou aos dados móveis para entrar.</div></div></div>`
+      : "";
+    return `<div class="app no-nav"><main class="main ln">
+      <div class="ln-ring" aria-hidden="true"></div>
+      <div class="ln-wrap">
+        <div class="ln-top"><button class="chip" data-go="ambiente" aria-label="Ambiente de acesso: demo">${ic("dns", "s18")}demo${ic("edit", "s18")}</button></div>
+        <div class="ln-form">
+          <h1 class="ln-title">Vamos<br>começar?</h1>
+          <p class="ln-sub">Informe seu e-mail e senha para entrar. Se não conseguir acessar, verifique o ambiente.</p>
+          ${banner}
+          <div class="field pill ${err ? "error" : ""}"><div class="box">${ic("person")}<input value="hml@shelf.com.br" aria-label="E-mail" autocomplete="username"></div><label class="floating">E-mail</label></div>
+          <div class="field pill ${err ? "error" : ""}"><div class="box">${ic("lock")}<input type="password" value="12345678" aria-label="Senha" autocomplete="current-password">${ic("visibility")}</div><label class="floating">Senha</label>
+            ${err ? `<div class="support">${ic("error", "s18")} E-mail ou senha incorretos. Confira e tente de novo.</div>` : ""}</div>
+          <button class="btn filled lg block ln-go" data-go="loja" ${st === "offline" ? "disabled" : ""}>${loading ? `<span class="spinner" style="width:20px;height:20px;border-width:3px;border-color:rgba(255,255,255,.4);border-top-color:#fff"></span>Entrando…` : "Entrar"}</button>
+        </div>
+        <div class="ln-ver">v4.0.0</div>
+      </div>${overlay}</main></div>`;
+  };
+
   add({
     id: "login", group: "Acesso", title: "Login",
     states: ["conteudo", "carregando", "erro", "offline", "sessaoExpirada"],
     v1: { img: "assets/v1/login.png", cls: "view/login/LoginActivity" },
     v2atual: { img: "assets/v2-atual/login.png", cls: "v2.pricefy.ui.activities.login.LoginActivity" },
-    render: (ctx) => {
-      const err = ctx.state === "erro";
-      const loading = ctx.state === "carregando";
-      const banner = ctx.state === "sessaoExpirada"
-        ? `<div class="notice info">${ic("lock_clock")}<div class="txt"><div class="t1">Sua sessão expirou</div><div class="t2">Por segurança, entre novamente para continuar de onde parou.</div></div></div>`
-        : ctx.state === "offline"
-        ? `<div class="notice error">${ic("wifi_off")}<div class="txt"><div class="t1">Sem internet</div><div class="t2">Conecte-se ao Wi-Fi ou aos dados móveis para entrar.</div></div></div>`
-        : "";
-      return `<div class="app no-nav"><main class="main login">
-        <div class="login-wrap">
-          <div class="login-hero">
-            <div class="row" style="justify-content:space-between">
-              <img src="assets/brand/ic_logo_pricefy_horizontal.svg" alt="${ctx.brandName}" class="logo-light" style="height:36px">
-              <button class="chip" data-go="ambiente">${ic("dns", "s18")}demo${ic("edit", "s18")}</button>
-            </div>
-            <div class="login-title">Bem-vindo de volta</div>
-            <div class="muted">Entre com seu e-mail e senha para acessar sua loja.</div>
-          </div>
-          <div class="col" style="gap:16px">
-            ${banner}
-            <div class="field ${err ? "error" : ""}"><div class="box">${ic("person")}<input value="hml@shelf.com.br" aria-label="E-mail"></div><label class="floating">E-mail</label></div>
-            <div class="field ${err ? "error" : ""}"><div class="box">${ic("lock")}<input type="password" value="12345678" aria-label="Senha">${ic("visibility")}</div><label class="floating">Senha</label>
-              ${err ? `<div class="support">${ic("error", "s18")} E-mail ou senha incorretos. Confira e tente de novo.</div>` : ""}</div>
-            <button class="btn filled lg block" data-go="loja" ${ctx.state === "offline" ? "disabled" : ""}>${loading ? `<span class="spinner" style="width:20px;height:20px;border-width:3px;border-color:rgba(255,255,255,.4);border-top-color:#fff"></span>Entrando…` : "Entrar"}</button>
-            <button class="btn text" style="align-self:center">Esqueci minha senha</button>
-          </div>
-          <div class="t-body-s muted" style="text-align:center;margin-top:auto">Versão 4.0.0 · Ambiente: demo</div>
-        </div></main></div>`;
-    },
+    render: (ctx) => loginNovo(ctx),
     notes: [
-      "O ambiente sai de um link no rodapé (v1) ou de um botão solto (v2) e vira um seletor visível ao lado da marca, sempre mostrando onde o usuário vai entrar.",
+      "Mesma composição do login do v2 atual (\"Vamos começar?\", campos arredondados, Entrar e versão no rodapé), com os componentes do v2 novo.",
+      "O botão de ambiente mostra o nome do ambiente em uso e abre o popup para digitar outro.",
       "Erro de senha aparece no próprio campo; sem internet, o botão fica desabilitado e o motivo aparece acima.",
-      "Em tablet, a marca fica à esquerda e o formulário à direita.",
+      "Em tablet o formulário fica centralizado com largura máxima, sem esticar.",
     ],
   });
 
   add({
-    id: "ambiente", group: "Acesso", title: "Escolha de ambiente",
+    id: "ambiente", group: "Acesso", title: "Ambiente de acesso",
     states: ["conteudo", "vazio", "erro"],
     v1: { img: "assets/v1/ambiente.png", cls: "SelectServerActivity" },
     v2atual: { img: "assets/v2-atual/ambiente.png", cls: "v2.pricefy.ui.activities.login.SelectServerDialogFragment" },
     render: (ctx) => {
       const err = ctx.state === "erro", empty = ctx.state === "vazio";
       const val = empty ? "" : err ? "lojateste" : "demo";
-      const login = window.SCREENS_BY_ID.login.render({ ...ctx, state: "conteudo" });
-      return login.replace("</main>", `<div class="overlay"><div class="sheet" role="dialog" aria-label="Ambiente de acesso">
-        <div class="handle"></div>
-        <div class="sheet-title">Ambiente de acesso</div>
-        <div class="sheet-body">
-          <div class="muted">O ambiente define em qual servidor você entra; cada um tem seus próprios dados e configurações. O nome é informado pelo administrador da loja ou pelo suporte.</div>
-          <div class="field ${err ? "error" : ""}"><label class="floating">Nome do ambiente</label><div class="box">${ic("dns")}<input id="ambN" value="${val}" data-enable="#ambOkN" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Nome do ambiente"></div>
-            <div class="support">${err ? `Ambiente "${val}" não encontrado. Confira o nome com o administrador.` : "Digite exatamente como foi informado."}</div></div>
+      return loginNovo({ ...ctx, state: "conteudo" }, `<div class="dlg-scrim" data-go="login" data-toast="Diálogo fechado"></div>
+        <div class="dlg-n" role="dialog" aria-modal="true" aria-labelledby="ambT">
+          <div class="dlg-head"><h2 id="ambT">Ambiente de acesso</h2><button class="icon-btn" data-go="login" aria-label="Fechar">${ic("close")}</button></div>
+          <h3>O que é ambiente de acesso?</h3><p>O ambiente define qual servidor você irá acessar. Cada ambiente possui seus próprios dados e configurações.</p>
+          <h3>Como obter essa informação?</h3><p>Fale com seu administrador ou contate o suporte.</p>
+          <div class="field pill ${err ? "error" : ""}"><div class="box">${ic("dns")}<input id="ambN" value="${val}" data-enable="#ambOkN" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Nome do ambiente"></div><label class="floating">Digite o nome do ambiente</label>
+            ${err ? `<div class="support">${ic("error", "s18")} Ambiente inválido. Confira o nome com o administrador.</div>` : ""}</div>
           <button id="ambOkN" class="btn filled lg block" ${empty ? "disabled" : ""} data-go="login" data-toast="Ambiente confirmado">Confirmar</button>
-        </div></div></div></main>`);
+        </div>`);
     },
     notes: [
-      "O ambiente é sempre digitado, como no v1 e no v2 atual: o app não lista nem sugere ambientes.",
-      "Confirmar só fica ativo com o campo preenchido; nome inválido mostra o erro no próprio campo.",
+      "Popup como no v2 atual: explica o que é ambiente e onde conseguir o nome; o ambiente é sempre digitado, sem lista de sugestões.",
+      "Confirmar só fica ativo com o campo preenchido; nome inválido mostra o erro no próprio campo e mantém o popup aberto.",
     ],
   });
 
