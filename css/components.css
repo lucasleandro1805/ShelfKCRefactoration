@@ -78,7 +78,7 @@ a { color: inherit; }
   margin: 0 auto;
   width: 100%;
 }
-.content.pad-fab { padding-bottom: 96px; }
+.content.pad-fab { padding-bottom: 88px; } /* nunca deixa o FAB cobrir o último item */
 @container app (min-width: 600px) { .content { padding: var(--sp-5); } }
 
 /* ---------- ShelfTopBar ---------- */
@@ -273,24 +273,41 @@ a { color: inherit; }
   filter: none;
 }
 
-/* FAB estendido (ShelfExtendedFab) */
+/* FAB estendido (ShelfExtendedFab)
+ * Regra: só em telas de lista cuja ação principal é criar algo (Rebaixas, Cartazes avulsos, Etiquetas avulsas).
+ * Telas de menu (Cartazes, Etiquetas, ESL) não têm FAB: os cards já são as ações.
+ * Ação que depende do conteúdo (Imprimir, Confirmar, Enviar) vai na barra inferior fixa.
+ * Fica preso à tela (não rola junto), encolhe para só o ícone ao rolar para baixo e some na seleção múltipla. */
+.app > .fab {
+  grid-area: main;
+  align-self: end;
+  justify-self: end;
+  margin: 0 var(--sp-4) var(--sp-4) 0;
+  position: relative;
+  z-index: 4;
+}
+.app:has(> .main .bottom-actions) > .fab { margin-bottom: 84px; }
 .fab {
-  position: absolute;
-  right: var(--sp-4);
-  bottom: var(--sp-4);
   height: 56px;
+  min-width: 56px;
   padding: 0 var(--sp-5) 0 var(--sp-4);
   border-radius: var(--r-l);
   border: 0;
-  background: var(--primary-container);
-  color: var(--on-primary-container);
+  background: var(--primary);
+  color: var(--on-primary);
   font: var(--label-l);
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--sp-3);
-  box-shadow: var(--elevation-3);
-  z-index: 3;
+  box-shadow: var(--elevation-2);
+  cursor: pointer;
+  transition: padding var(--motion), gap var(--motion);
 }
+.fab .fab-label { white-space: nowrap; overflow: hidden; max-width: 220px; transition: max-width var(--motion), opacity var(--motion); }
+.fab.collapsed { padding: 0; width: 56px; gap: 0; }
+.fab.collapsed .fab-label { max-width: 0; opacity: 0; }
+.fab:disabled { background: color-mix(in srgb, var(--on-surface) 12%, transparent); color: color-mix(in srgb, var(--on-surface) 38%, transparent); box-shadow: none; cursor: not-allowed; }
 .fab.primary { background: var(--primary); color: var(--on-primary); }
 @container app (min-width: 600px) { .fab.in-rail { display: none; } }
 .fab.square { width: 56px; padding: 0; justify-content: center; }

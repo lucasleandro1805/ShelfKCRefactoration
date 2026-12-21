@@ -161,7 +161,7 @@
           <button class="icon-btn" aria-label="Excluir ${t.p.name}" data-go="etiquetasAvulsas" data-toast="Etiqueta excluída">${ic("delete")}</button></div>`;
       const list = `<div class="list" data-select data-unit="etiqueta|etiquetas" data-deletable>${items.map(row).join("")}</div>`;
       const first = LOOSE[0];
-      const content = `<div class="content">
+      const content = `<div class="content pad-fab">
         <div class="search">${ic("search")}<input placeholder="Buscar etiqueta por produto ou código"></div>
         <div class="chips"><button class="chip on">Todas ${items.length}</button>${TAG_FORMATS.slice(0, 2).map((f) => `<button class="chip">${f.name}</button>`).join("")}</div>
         <div class="panes"><div class="col">${list}</div>
@@ -173,8 +173,9 @@
         empty: emptyState({ icon: "sell", title: "Nenhuma etiqueta avulsa", text: "Leia o código de barras de um produto para criar a primeira etiqueta.", action: "Nova etiqueta", go: "novaEtiqueta" }),
       });
       if (st === "erroPremissa") body = errorState({ title: "Não foi possível carregar as etiquetas", text: "As configurações da loja não chegaram. Suas etiquetas continuam salvas no aparelho." });
-      if (["conteudo", "excluirItem", "offline", "abaUnica"].includes(st)) actions = `<div class="bottom-actions">${btn("tonal", "add", "Nova", 'data-go="novaEtiqueta" aria-label="Nova etiqueta"')}${btn("filled", "print", `Imprimir ${LOOSE_QTY}`, 'data-go="etiquetasImprimir" data-print-btn')}</div>`;
-      else if (st === "vazio") fab = { label: "Nova etiqueta", icon: "add", go: "novaEtiqueta" };
+      // criar = FAB; imprimir (depende da lista) = barra inferior
+      if (["conteudo", "excluirItem", "offline", "abaUnica"].includes(st)) actions = `<div class="bottom-actions">${btn("filled", "print", `Imprimir ${LOOSE_QTY}`, 'data-go="etiquetasImprimir" data-print-btn')}</div>`;
+      if (["conteudo", "excluirItem", "offline", "abaUnica", "vazio"].includes(st)) fab = { label: "Nova etiqueta", icon: "add", go: "novaEtiqueta" };
       if (del) overlay = snack("Etiqueta de ARROZ TIO JOÃO excluída", `<button data-go="etiquetasAvulsas" data-toast="Exclusão desfeita">Desfazer</button>`);
     } else {
       const lot = (l, i) => listItem({ tile: l.fmt.includes("Térmica") ? "receipt_long" : "inventory_2", tone: i === 0 ? "secondary" : "tertiary", t1: l.name, t2: `${plural(l.n, "etiqueta", "etiquetas")} · ${l.fmt}`, t3: `<span class="row" style="gap:8px;margin-top:4px"><span class="status ${l.when === "Hoje" ? "info" : "neutral"}">${l.when}</span>${l.period}</span>`, go: "loteEtiquetas" });

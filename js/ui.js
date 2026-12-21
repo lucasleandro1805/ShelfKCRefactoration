@@ -91,12 +91,12 @@
       ? `<div class="offline-banner" role="status">${ic("cloud_off")}<span class="grow">Sem internet. Mostrando dados salvos.</span><button>Tentar</button></div>`
       : "";
     const fab = o.fab
-      ? `<button class="fab ${o.fab.primary ? "primary" : ""} ${o.nav ? "in-rail" : ""}" data-go="${o.fab.go || ""}" ${ctx.state === "offline" && o.fab.needsNet ? "disabled" : ""}>${ic(o.fab.icon || "add")}${o.fab.label}</button>`
+      ? `<button class="fab ${o.fab.primary ? "primary" : ""} ${o.nav ? "in-rail" : ""}" data-go="${o.fab.go || ""}" ${ctx.state === "offline" && o.fab.needsNet ? "disabled" : ""} aria-label="${o.fab.label}">${ic(o.fab.icon || "add")}<span class="fab-label">${o.fab.label}</span></button>`
       : "";
     return `<div class="app ${o.nav ? "" : "no-nav"}">
       ${o.top}
       ${o.nav ? navRail(ctx, o.nav, o.fab && { ...o.fab, label: o.fab.label }) : ""}
-      <main class="main">${offlineBanner}${o.body}${fab}${o.overlay || ""}</main>
+      <main class="main">${offlineBanner}${o.body}${o.overlay || ""}</main>${fab}
       ${o.nav ? navBar(o.nav) : ""}
     </div>`;
   }

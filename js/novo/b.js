@@ -171,7 +171,6 @@
       </div>${st === "desassociacaoFinalizada" ? `<div class="snackbar"><span class="grow">Desassociação finalizada.</span><button data-go="eslHistorico">Ver</button></div>` : ""}`;
       return scaffold(ctx, {
         top: topBar(ctx, { kind: "home", title: "Etiquetas eletrônicas" }), nav: "esl",
-        fab: { label: "Associar", icon: "add_link", go: "eslModo", needsNet: true },
         body: byState({ ...ctx, state: ["semPendencias", "semMultiAssociacao", "desassociacaoFinalizada"].includes(st) ? "conteudo" : st }, body, { offlineCached: true, empty: emptyState({ icon: "tablet_android", title: "Nenhuma etiqueta nesta loja", text: "Associe a primeira etiqueta eletrônica a um produto.", action: "Associar", go: "eslModo" }) }),
       });
     };

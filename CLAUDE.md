@@ -20,6 +20,7 @@
 ## Padrões do v2 novo
 - Voltar segue o histórico; as abas da barra inferior são destinos raiz.
 - Listas de itens imprimíveis: `data-select` na lista, `data-item` nos itens, `data-print-btn` no botão de imprimir (toque abre, toque longo seleciona).
+- FAB só em telas de lista cuja ação principal é criar algo (Rebaixas, Fitas, Cartazes avulsos, Etiquetas avulsas). Telas de menu (Cartazes, Etiquetas, ESL) não têm FAB. Ação que depende do conteúdo (Imprimir, Confirmar, Enviar) vai na barra inferior fixa. O FAB fica preso à tela, encolhe ao rolar e some na seleção múltipla.
 - Todo elemento clicável faz alguma coisa (tela, estado, mudança visível ou mensagem). Sem destino definido, use `data-toast`.
 
 ## Texto e arquivos

@@ -180,7 +180,6 @@
       return scaffold(ctx, {
         top: topBar(ctx, { kind: "home", title: "Cartazes", printer: true }),
         nav: "cartazes",
-        fab: { label: "Novo cartaz", icon: "add", go: "buscaCartaz", needsNet: true },
         body: byState(ctx, body, { offlineCached: true, empty: emptyState({ icon: "request_quote", title: "Nenhum cartaz ainda", text: "Crie o primeiro cartaz buscando um produto pelo nome ou pelo código de barras.", action: "Novo cartaz" }) }),
       });
     },
@@ -212,7 +211,6 @@
       return scaffold(c, {
         top: topBar(c, { kind: "home", title: "Etiquetas", printer: true }),
         nav: "etiquetas",
-        fab: { label: "Nova etiqueta", icon: "add", go: "" },
         body: ctx.state === "semImpressora" ? body : byState(ctx, body, { offlineCached: true, empty: emptyState({ icon: "sell", title: "Nenhuma etiqueta ainda", text: "Crie etiquetas avulsas ou monte um lote para imprimir de uma vez.", action: "Nova etiqueta" }) }),
       });
     },
@@ -247,7 +245,6 @@
       return scaffold(ctx, {
         top: topBar(ctx, { kind: "home", title: "Etiquetas eletrônicas" }),
         nav: "esl",
-        fab: { label: "Associar", icon: "qr_code_scanner", go: "", needsNet: true },
         body: byState(ctx, body, { offlineCached: true }),
       });
     },
