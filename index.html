@@ -185,15 +185,18 @@
     fit(); save();
   }
 
-  function go(id) {
-    if (id === "back") { id = stack.pop() || (st.ver === "v1" ? "atividades" : "atividades"); st.from = ""; }
+  const ROOTS = ["atividades", "cartazes", "etiquetas", "esl", "mais", "menu"];
+  function go(id, fallback) {
+    if (id === "back") { id = stack.pop() || (fallback && find(fallback) ? fallback : "atividades"); st.from = ""; }
+    else if (id === st.screen) return;
+    else if (ROOTS.includes(id) && st.ver !== "v1" && find(id)) { stack.length = 0; st.from = ""; }
     else if (!find(id)) return toast("Esta tela ainda não existe nesta versão do protótipo.");
     else { if (!["menu", "mais", "loja"].includes(st.screen)) stack.push(st.screen); st.from = (id === "menu" || id === "mais" || id === "loja") ? (st.screen === "menu" || st.screen === "mais" ? st.from : st.screen) : ""; }
     st.screen = id; st.state = "conteudo"; render();
   }
 
   $("ver").onclick = (e) => { const b = e.target.closest("button"); if (b) { st.ver = b.dataset.v; stack.length = 0; st.from = ""; render(); } };
-  $("theme").onclick = (e) => { const b = e.target.closest("button"); if (b) { st.theme = b.dataset.t; render(); } };
+  $("theme").onclick = (e) => { const b = e.target.closest("button"); if (b) { st.theme = b.dataset.t; localStorage.setItem("protoTema", b.dataset.t); render(); } };
   $("brand").onclick = (e) => { const b = e.target.closest("button"); if (b) { st.brand = b.dataset.b; render(); } };
   $("cmp").onclick = (e) => { const b = e.target.closest("button"); if (b) { st.cmp = b.dataset.c; render(); } };
   $("state").onchange = (e) => { st.state = e.target.value; render(); };
@@ -202,7 +205,7 @@
   $("zoom").onchange = (e) => { st.zoom = e.target.value; render(); };
   $("side").onclick = (e) => { const b = e.target.closest("button[data-s]"); if (b) { stack.push(st.screen); st.screen = b.dataset.s; st.state = "conteudo"; st.from = ""; render(); } };
   $("info").onclick = (e) => { const o = e.target.closest("button[data-open]"); if (o) return go(o.dataset.open); const b = e.target.closest("button[data-st]"); if (b) { st.state = b.dataset.st; render(); } };
-  window.addEventListener("message", (e) => { if (e.data?.type === "go") go(e.data.screen); if (e.data?.type === "toast") toast(e.data.text); if (e.data?.type === "state") { const s = find(st.screen); if (s && statesOf(s).includes(e.data.state)) { st.state = e.data.state; render(); } } });
+  window.addEventListener("message", (e) => { if (e.data?.type === "go") go(e.data.screen, e.data.fallback); if (e.data?.type === "toast") toast(e.data.text); if (e.data?.type === "theme") { st.theme = e.data.theme; render(); } if (e.data?.type === "state") { const s = find(st.screen); if (s && statesOf(s).includes(e.data.state)) { st.state = e.data.state; render(); } } });
   window.addEventListener("resize", fit);
   render();
 </script>

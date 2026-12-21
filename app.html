@@ -88,9 +88,11 @@
     const main = document.querySelector(".main");
     const bar = document.querySelector(".top-app-bar");
     if (main && bar) main.addEventListener("scroll", () => bar.classList.toggle("scrolled", main.scrollTop > 4));
+    window.SELECT_INIT && window.SELECT_INIT();
   }
   // Navegação: qualquer elemento com data-go avisa o protótipo (index.html) ou navega sozinho.
   document.addEventListener("click", (e) => {
+    if (window.SELECT_CLICK && window.SELECT_CLICK(e)) return;
     const el = e.target.closest("[data-go]");
     if (!el) return window.INTERACT && window.INTERACT(e, CURRENT);
     // botão dentro de uma área clicável: vale a ação do botão (como no Android)
@@ -104,7 +106,7 @@
       parent !== window && parent.postMessage({ type: "toast", text: "Esta tela ainda vai ser desenhada nas próximas etapas." }, "*");
       return;
     }
-    if (parent !== window) parent.postMessage({ type: "go", screen: go }, "*");
+    if (parent !== window) parent.postMessage({ type: "go", screen: go, fallback: el.dataset.fallback || "" }, "*");
     else { const p = new URLSearchParams(location.hash.slice(1)); p.set("screen", go); p.set("state", "conteudo"); location.hash = p.toString(); }
   });
   window.addEventListener("hashchange", render);

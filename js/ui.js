@@ -59,7 +59,7 @@
       </header>`;
     }
     return `<header class="top-app-bar has-nav">
-      <button class="icon-btn" data-go="${o.back || "back"}" aria-label="Voltar">${ic("arrow_back")}</button>
+      <button class="icon-btn" data-go="back" data-fallback="${o.back || ""}" aria-label="Voltar">${ic("arrow_back")}</button>
       <div class="titles"><div class="title">${o.title}</div>${o.subtitle ? `<div class="subtitle">${o.subtitle}</div>` : ""}</div>
       <div class="actions">${actions.join("")}</div>
     </header>`;
@@ -153,11 +153,11 @@
       <div class="label">${o.label}</div><div class="desc">${o.desc}</div></button>`;
   }
   function listItem(o) {
-    const tag = o.go !== undefined ? "button" : "div";
-    return `<${tag} class="list-item ${o.selected ? "selected" : ""}" ${o.go !== undefined ? `data-go="${o.go}"` : ""}${o.toast ? ` data-toast="${o.toast}"` : ""}>
+    const tag = o.go !== undefined || o.action ? "button" : "div";
+    return `<${tag} class="list-item ${o.selected ? "selected" : ""}" ${o.go !== undefined ? `data-go="${o.go}"` : ""}${o.toast ? ` data-toast="${o.toast}"` : ""}${o.action ? ` data-action="${o.action}"` : ""}>
       ${o.tile ? `<span class="tile sm ${o.tone || ""}">${ic(o.tile)}</span>` : o.icon ? `<span class="lead">${ic(o.icon)}</span>` : ""}
       <span class="txt"><span class="t1">${o.t1}</span>${o.t2 ? `<span class="t2">${o.t2}</span>` : ""}${o.t3 ? `<span class="t3">${o.t3}</span>` : ""}</span>
-      ${o.trail !== undefined ? `<span class="trail ${o.accent ? "accent" : ""}">${o.trail}</span>` : o.go !== undefined ? `<span class="trail">${ic("chevron_right")}</span>` : ""}
+      ${o.trail !== undefined ? `<span class="trail ${o.accent ? "accent" : ""}">${o.trail}</span>` : o.go !== undefined || o.action ? `<span class="trail">${ic("chevron_right")}</span>` : ""}
     </${tag}>`;
   }
 

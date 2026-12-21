@@ -762,3 +762,20 @@ button.list-item:hover { background: color-mix(in srgb, var(--on-surface) 4%, tr
 .app > * { min-width: 0; }
 /* campo com foco depois de tocar no rótulo (protótipo) */
 .focused .box, .field.focused .box, .gx-til.focused .gx-input, .search.focused { outline: 2px solid var(--primary, #0B877D); outline-offset: -1px; }
+
+/* ---------- Lista com seleção múltipla (padrão único) ---------- */
+.list-item.current { background: transparent; color: inherit; }
+@container app (min-width: 840px) { .list-item.current { background: var(--primary-container); color: var(--on-primary-container); } }
+[data-select] [data-item] { position: relative; user-select: none; -webkit-user-select: none; cursor: pointer; }
+.sel-check { display: none; width: 40px; height: 40px; flex: none; place-items: center; color: var(--primary); }
+.selecting [data-select] [data-item] .sel-check { display: grid; }
+.selecting [data-select] .thumb .sel-check { position: absolute; top: 4px; left: 4px; z-index: 2; background: var(--surface); border-radius: 50%; width: 32px; height: 32px; }
+.selecting [data-select] [data-item].checked { background: var(--secondary-container); color: var(--on-secondary-container); }
+.selecting [data-select] .thumb.checked { outline: 3px solid var(--primary); outline-offset: 2px; border-radius: var(--r-m, 12px); }
+.selecting [data-select] [data-item] .a-open, .selecting [data-select] [data-item] .txt { pointer-events: none; }
+.selecting [data-select] [data-item] .icon-btn, .selecting [data-select] [data-item] .trail button { display: none; }
+.selecting .bottom-actions > :not([data-print-btn]) { display: none; }
+.selecting .bottom-actions [data-print-btn] { flex: 1; }
+.app.selecting > .top-app-bar:not(.ctx-bar) { display: none; }
+.ctx-bar { grid-area: top; background: var(--secondary-container); color: var(--on-secondary-container); }
+.selecting .fab { display: none; }

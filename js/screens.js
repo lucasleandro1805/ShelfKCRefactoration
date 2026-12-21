@@ -292,7 +292,7 @@
         <div class="list">
           ${listItem({ icon: "print", t1: "Impressoras", t2: "ZQ520 conectada", go: "impressoras" })}
           ${listItem({ icon: "language", t1: "Idioma", t2: "Português (Brasil)", go: "", toast: "Idioma: abre a escolha entre os 5 idiomas do app" })}
-          ${listItem({ icon: "dark_mode", t1: "Tema", t2: "Automático", go: "", toast: "Tema: Automático, Claro ou Escuro" })}
+          ${listItem({ icon: "dark_mode", t1: "Tema", t2: ({ auto: "Automático", light: "Claro", dark: "Escuro" })[(window.localStorage && localStorage.getItem("protoTema")) || "auto"] || "Automático", action: "tema" })}
           ${listItem({ icon: "insights", t1: "Dados de uso", t2: "Ajude a melhorar o app", trail: `<span class="status ok">Ativo</span>` })}
         </div>
         <button class="btn danger lg block" data-go="login">${ic("logout")}Sair da conta</button>

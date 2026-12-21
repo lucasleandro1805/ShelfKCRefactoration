@@ -95,7 +95,7 @@
   // Ações nomeadas: texto ou ícone → o que o app faz.
   const findState = (cur, re) => ((cur && cur.screen && cur.screen.states) || []).find((id) => re.test(id) || re.test(norm(stateLabel(id))));
   const focusField = (el) => {
-    const box = el.closest(".field, .gx-til, .til, .box, .c-field, .a-field, .b-field, .d-field, label") || el.parentElement;
+    const box = (el.parentElement || el).closest(".field, .gx-til, .til, .c-field, .a-field, .b-field, .d-field") || el.parentElement;
     const inp = (el.control) || (box && box.querySelector("input, textarea, select")) || (el.nextElementSibling && el.nextElementSibling.querySelector && (el.nextElementSibling.matches("input,textarea,select") ? el.nextElementSibling : el.nextElementSibling.querySelector("input, textarea, select")));
     if (!inp) return false;
     document.querySelectorAll(".focused").forEach((n) => n.classList.remove("focused"));
@@ -109,6 +109,7 @@
     [/^tirar (outra )?foto|^fotografar|^capturar/, (cur) => { const order = ["comFotos", "limiteFotos", "fotoCapturada", "confirmar"]; const i = order.indexOf(cur && cur.ctx.state); for (const st of order.slice(i + 1)) if (hasState(cur, st)) return setState(st), "Foto tirada"; return "Foto tirada"; }],
     [/^remover( foto.*| da lista| item)?$|^excluir$|^apagar$/, (cur, el) => { const it = el.closest(".thumb, .list-item, li, .card, .c-card, .d-thumb, .d-photo, .a-row, .b-row, .chip"); if (it && it !== el) { it.remove(); return "Removido"; } return "Removido"; }],
     [/ver relatorio em pdf|relatorio em pdf|^ver relatorio/, (cur) => { const st = findState(cur, /pdf|baix/i); if (st && st !== cur.ctx.state) return setState(st), "Baixando o PDF…"; return "Baixando o PDF…"; }],
+    [/^confirmar codigo/, () => "Código lido: etiqueta adicionada à lista"],
     [/^conectado$/, () => "Esta impressora já está conectada"],
     [/^adicionar$/, () => (go("impressoras"), "Impressora adicionada")],
     [/^(tentar( de novo| novamente)?|recarregar|atualizar)$|^refresh$/, (cur) => (hasState(cur, "conteudo") && cur.ctx.state !== "conteudo" ? (setState("conteudo"), "Carregado de novo") : "Atualizado agora")],
@@ -143,8 +144,39 @@
     more_vert: "Mais opções", edit: "Editar", delete: "Removido", tune: "Ajustes", sort: "Ordenar", search: "Buscando…", open_in_new: "Abre no navegador", filter_list: "Filtros",
   };
 
+  // Perfil → Tema: Automático (segue o aparelho), Claro ou Escuro; vale para o app inteiro
+  function themeSheet() {
+    const cur = localStorage.getItem("protoTema") || "auto";
+    const opts = [["auto", "Automático", "Segue o tema do aparelho"], ["light", "Claro", ""], ["dark", "Escuro", ""]];
+    const host = document.querySelector("#root > *") || document.getElementById("root");
+    const ov = document.createElement("div");
+    ov.className = "overlay";
+    ov.innerHTML = `<div class="sheet" role="dialog" aria-label="Tema"><div class="handle"></div><div class="sheet-title">Tema</div><div class="list">${opts
+      .map(([id, t1, t2]) => `<button class="list-item ${id === cur ? "selected" : ""}" data-theme-pick="${id}"><span class="lead"><span class="icon">${id === cur ? "radio_button_checked" : "radio_button_unchecked"}</span></span><span class="txt"><span class="t1">${t1}</span>${t2 ? `<span class="t2">${t2}</span>` : ""}</span></button>`)
+      .join("")}</div></div>`;
+    ov.addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-theme-pick]");
+      if (!b && ev.target !== ov) return;
+      ev.stopPropagation();
+      if (b) {
+        const pick = b.dataset.themePick;
+        localStorage.setItem("protoTema", pick);
+        const theme = pick === "auto" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : pick;
+        document.documentElement.dataset.theme = theme;
+        post({ type: "theme", theme });
+        const row = document.querySelector('[data-action="tema"] .t2');
+        if (row) row.textContent = b.querySelector(".t1").textContent;
+        toast("Tema: " + b.querySelector(".t1").textContent);
+      }
+      ov.remove();
+    });
+    (host.classList && host.classList.contains("app") ? host : document.getElementById("root")).appendChild(ov);
+  }
+
   window.INTERACT = function (e, cur) {
-    if (e.target.closest("input, textarea, select, details > summary")) return;
+    if (e.target.closest("input, textarea, select, details > summary, [data-theme-pick], .overlay[data-proto]")) return;
+    const act = e.target.closest("[data-action]");
+    if (act && act.dataset.action === "tema") return void themeSheet();
     const el = e.target.closest("button, a, label, [role=button], [role=tab], .chip, .tab, .choice, .c-pick, .d-node, .list-item, .gx-ctl, .gx-item, .gx-comp, .gx-link, .row1, .mc, .r, .card");
     if (!el || el.disabled || el.closest("[aria-disabled=true]")) return;
     if (el.tagName === "A") e.preventDefault();
@@ -199,4 +231,118 @@
     // qualquer outro botão
     if (text || icon) toast((text || ICONS[icon] || icon).slice(0, 50) + ": feito");
   };
+})();
+
+/*
+ * Listas com seleção múltipla (padrão único do v2 novo).
+ * Marcação: lista com data-select (e data-unit="singular|plural", data-deletable), itens com data-item,
+ * botão de imprimir com data-print-btn.
+ *  - toque no item: abre (data-go do item);
+ *  - toque longo, clique direito ou o ícone "Selecionar" da barra: entra em seleção;
+ *  - em seleção: toque marca/desmarca; barra superior vira "N selecionados" com Selecionar tudo e Excluir;
+ *    o botão de imprimir passa a imprimir só os selecionados; sem nenhum marcado, sai da seleção.
+ */
+(function () {
+  const post = (m) => { window.dispatchEvent(new CustomEvent("proto", { detail: m })); if (parent !== window) parent.postMessage(m, "*"); };
+  const toast = (text) => post({ type: "toast", text });
+  const ic = (n) => `<span class="icon" aria-hidden="true">${n}</span>`;
+  let swallow = false, timer = null;
+  const list = () => document.querySelector("#root [data-select]");
+  const app = () => document.querySelector("#root .app") || document.getElementById("root");
+  const items = () => [...(list()?.querySelectorAll("[data-item]") || [])];
+  const unit = (n) => { const [a, b] = (list()?.dataset.unit || "item|itens").split("|"); return n === 1 ? a : b; };
+  const selecting = () => app().classList.contains("selecting");
+
+  function update(autoExit = true) {
+    const sel = items().filter((i) => i.classList.contains("checked"));
+    const n = sel.length;
+    const bar = document.querySelector("#root .ctx-bar");
+    if (bar) bar.querySelector(".ctx-n").textContent = `${n} ${n === 1 ? "selecionado" : "selecionados"}`;
+    document.querySelectorAll("#root [data-print-btn]").forEach((b) => {
+      if (!b.dataset.orig) b.dataset.orig = b.innerHTML;
+      if (selecting() && n) {
+        b.innerHTML = `${ic("print")}Imprimir ${n} ${unit(n)}`;
+        b.dataset.toast = `${n} ${unit(n)} na impressão`;
+      } else { b.innerHTML = b.dataset.orig; delete b.dataset.toast; }
+    });
+    items().forEach((i) => { const c = i.querySelector(".sel-check .icon"); if (c) c.textContent = i.classList.contains("checked") ? "check_box" : "check_box_outline_blank"; i.setAttribute("aria-selected", i.classList.contains("checked")); });
+    const all = document.querySelector("#root .ctx-all .icon");
+    if (all) all.textContent = n === items().length ? "deselect" : "select_all";
+    if (autoExit && selecting() && n === 0) exit();
+  }
+  function enter(item) {
+    if (!list()) return;
+    const a = app();
+    if (!selecting()) {
+      a.classList.add("selecting");
+      const top = a.querySelector(".top-app-bar");
+      if (top) {
+        const bar = document.createElement("header");
+        bar.className = "top-app-bar has-nav ctx-bar";
+        bar.innerHTML = `<button class="icon-btn ctx-close" aria-label="Sair da seleção">${ic("close")}</button>
+          <div class="titles"><div class="title ctx-n"></div></div>
+          <div class="actions"><button class="icon-btn ctx-all" aria-label="Selecionar tudo">${ic("select_all")}</button>${list().hasAttribute("data-deletable") ? `<button class="icon-btn ctx-del" aria-label="Excluir selecionados">${ic("delete")}</button>` : ""}</div>`;
+        top.after(bar);
+      }
+    }
+    if (item) item.classList.add("checked");
+    update(!!item);
+  }
+  function exit() {
+    app().classList.remove("selecting");
+    document.querySelector("#root .ctx-bar")?.remove();
+    items().forEach((i) => i.classList.remove("checked"));
+    update();
+  }
+
+  window.SELECT_INIT = function () {
+    if (!list()) return;
+    items().forEach((i) => { if (!i.querySelector(".sel-check")) i.insertAdjacentHTML("afterbegin", `<span class="sel-check" role="checkbox">${ic("check_box_outline_blank")}</span>`); });
+    // ação "Selecionar" na barra superior (descoberta sem toque longo)
+    const acts = document.querySelector("#root .top-app-bar .actions");
+    if (acts && !acts.querySelector(".sel-start")) acts.insertAdjacentHTML("afterbegin", `<button class="icon-btn sel-start" aria-label="Selecionar">${ic("checklist")}</button>`);
+  };
+
+  window.SELECT_CLICK = function (e) {
+    if (swallow) { swallow = false; e.preventDefault(); e.stopPropagation(); return true; }
+    const t = e.target;
+    if (t.closest(".sel-start")) { e.preventDefault(); enter(null); toast("Toque nos itens para selecionar"); return true; }
+    if (t.closest(".ctx-close")) { e.preventDefault(); exit(); return true; }
+    if (t.closest(".ctx-all")) { e.preventDefault(); const all = items().every((i) => i.classList.contains("checked")); items().forEach((i) => i.classList.toggle("checked", !all)); update(); return true; }
+    if (t.closest(".ctx-del")) {
+      e.preventDefault();
+      const sel = items().filter((i) => i.classList.contains("checked"));
+      const n = sel.length; sel.forEach((i) => i.remove()); exit();
+      toast(`${n} ${unit(n)} ${n === 1 ? "excluído" : "excluídos"} · Desfazer`);
+      return true;
+    }
+    const item = t.closest("[data-item]");
+    if (item && selecting() && item.closest("[data-select]")) {
+      e.preventDefault();
+      item.classList.toggle("checked"); update();
+      return true;
+    }
+    if (item && t.closest(".sel-check")) { e.preventDefault(); enter(item); return true; }
+    // toque em qualquer parte do item abre o item (mesmo fora do texto), menos nos botões de ação da linha
+    if (item && item.closest("[data-select]") && !t.closest("[data-go], .icon-btn, button:not([data-item])")) {
+      const go = item.getAttribute("data-go") || item.querySelector("[data-go]:not(.icon-btn)")?.getAttribute("data-go");
+      if (go) { e.preventDefault(); post({ type: "go", screen: go }); if (parent === window) { const p = new URLSearchParams(location.hash.slice(1)); p.set("screen", go); location.hash = p.toString(); } return true; }
+    }
+    return false;
+  };
+
+  // toque longo (450 ms) e clique direito entram na seleção
+  document.addEventListener("pointerdown", (e) => {
+    const item = e.target.closest("#root [data-select] [data-item]");
+    if (!item || selecting()) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => { swallow = true; enter(item); if (navigator.vibrate) navigator.vibrate(20); }, 450);
+  });
+  ["pointerup", "pointercancel", "pointermove"].forEach((ev) => document.addEventListener(ev, (e) => { if (ev !== "pointermove" || Math.abs(e.movementX) + Math.abs(e.movementY) > 6) clearTimeout(timer); }));
+  document.addEventListener("contextmenu", (e) => {
+    const item = e.target.closest("#root [data-select] [data-item]");
+    if (!item) return;
+    e.preventDefault();
+    if (!selecting()) enter(item); else { item.classList.toggle("checked"); update(); }
+  });
 })();

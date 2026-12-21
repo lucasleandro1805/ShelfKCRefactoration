@@ -404,20 +404,20 @@
       const st = ctx.state, items = st === "removidoAposAcao" ? COMS.slice(1) : COMS;
       const row = ([n, f, , , vig, hasPrinter], i) => {
         const canPrint = hasPrinter && !(st === "semImpressoraFormato" && i === 0) && ctx.printer !== "off";
-        return `<div class="list-item ${i === 0 ? "selected" : ""}"><span class="tile sm">${ic("campaign")}</span>
+        return `<div class="list-item ${i === 0 ? "current" : ""}" data-item><span class="tile sm">${ic("campaign")}</span>
           <button class="txt" data-go="comunicadoDetalhe" style="border:0;background:none;text-align:left;font:inherit;color:inherit;padding:0"><span class="t1">${n}</span><span class="t2">${f} · ${vig ? `vigente até ${vig.split(" - ")[1]}` : "vigência indeterminada"}</span>${canPrint ? "" : `<span class="t3">Sem impressora para ${f} nesta loja · só download</span>`}</button>
           <span class="trail"><button class="icon-btn" aria-label="Baixar PDF" data-toast="Download realizado com sucesso">${ic("download")}</button>
           <button class="icon-btn" aria-label="Imprimir" ${canPrint ? `data-go="comunicadoDetalhe"` : "disabled style=\"opacity:.38\""}>${ic("print")}</button></span></div>`;
       };
       const body = `<div class="content"><div class="panes"><div class="col">
           <div class="t-body-s muted">${items.length} comunicados vigentes ainda não impressos</div>
-          <div class="list">${items.map(row).join("")}</div>
+          <div class="list" data-select data-unit="comunicado|comunicados">${items.map(row).join("")}</div>
           ${st === "semImpressoraFormato" ? notice("", "print_disabled", "Sem impressora para o formato A4", "Baixe o PDF para imprimir em outro lugar ou peça ao administrador para cadastrar uma impressora A4.", `<button class="btn text" data-go="impressoras">Ver impressoras</button>`) : ""}</div>
         <div class="pane-detail">${detailCard(ctx, COMS[st === "removidoAposAcao" ? 1 : 0], "conteudo", true)}</div></div></div>`;
       return scaffold(ctx, {
         top: topBar(ctx, { title: "Comunicados", subtitle: ctx.store, back: "mais", printer: true }),
         body: byState(ctx, body, { loading: "list", offlineCached: true, error: { title: "Não foi possível carregar os comunicados", text: "Confira a conexão e tente de novo." }, empty: emptyState({ icon: "campaign", title: "Nenhum comunicado disponível", text: "A loja não recebeu nenhum comunicado para imprimir até o momento." }) })
-          + (["conteudo", "semImpressoraFormato", "removidoAposAcao"].includes(st) ? `<div class="bottom-actions"><button class="btn filled" ${ctx.printer === "off" ? `data-go="impressoras"` : `data-go="comunicadoDetalhe"`}>${ic("print")}${ctx.printer === "off" ? "Conectar impressora" : `Imprimir todos (${items.length})`}</button></div>` : "")
+          + (["conteudo", "semImpressoraFormato", "removidoAposAcao"].includes(st) ? `<div class="bottom-actions"><button class="btn filled" ${ctx.printer === "off" ? `data-go="impressoras"` : `data-go="comunicadoDetalhe" data-print-btn`}>${ic("print")}${ctx.printer === "off" ? "Conectar impressora" : `Imprimir todos (${items.length})`}</button></div>` : "")
           + (st === "removidoAposAcao" ? snack("Download realizado com sucesso. O comunicado saiu da lista.") : ""),
       });
     },

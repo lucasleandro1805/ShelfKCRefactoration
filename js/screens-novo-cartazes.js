@@ -16,7 +16,7 @@
     id: "cartazesAvulsos", group: "Cartazes", title: "Cartazes avulsos", states: ALL,
     cls: "Substitui PosterSeparateFragment (v1) e PosterAvulsosListFragment (v2 atual)",
     render: (ctx) => {
-      const list = `<div class="list">${M.loosePosters.map((p, i) => `<button class="list-item ${i === 0 ? "selected" : ""}" data-go="cartazVisualizar">
+      const list = `<div class="list" data-select data-unit="cartaz|cartazes" data-deletable>${M.loosePosters.map((p, i) => `<button class="list-item ${i === 0 ? "current" : ""}" data-item data-go="cartazVisualizar">
           <span style="width:40px;flex:none">${art({ name: p.product, price: p.price, from: p.from || false, theme: ["amarela", "neutro", "horti"][i], tag: p.dyn.toUpperCase() })}</span>
           <span class="txt"><span class="t1">${p.product}</span><span class="t2">${p.dyn} · ${p.format} · ${p.theme}</span><span class="t3">${p.time}</span></span>
           <span class="trail accent">R$ ${p.price}</span></button>`).join("")}</div>`;
@@ -32,7 +32,7 @@
         top: topBar(ctx, { title: "Cartazes avulsos", subtitle: `${M.loosePosters.length} cartazes · ${ctx.store}`, back: "cartazes", printer: true }),
         fab: { label: "Novo cartaz", icon: "add", go: "buscaCartaz" },
         body: byState(ctx, body, { loading: "list", offlineCached: true, empty: emptyState({ icon: "request_quote", title: "Nenhum cartaz criado", text: "Crie um cartaz lendo o código de barras do produto ou buscando pelo nome.", action: "Novo cartaz", go: "buscaCartaz" }) })
-          + (ctx.state === "conteudo" ? `<div class="bottom-actions"><button class="btn filled" data-go="loteImprimir">${ic("print")}Imprimir todos (${M.loosePosters.length})</button></div>` : ""),
+          + (ctx.state === "conteudo" ? `<div class="bottom-actions"><button class="btn filled" data-go="loteImprimir" data-print-btn>${ic("print")}Imprimir todos (${M.loosePosters.length})</button></div>` : ""),
       });
     },
     notes: ["Lista e prévia lado a lado em tablet (lista-detalhe).", "Imprimir todos agrupa por formato sozinho: some a tela \"Imprimir por formato\" do v1.", "Excluir com desfazer, no lugar do deslizar sem confirmação."],
@@ -146,11 +146,11 @@
       const items = M.loosePosters.concat(M.loosePosters, M.loosePosters);
       const body = `<div class="content pad-fab">
         <div class="chips"><button class="chip on">Todos 38</button><button class="chip">A4 · 18</button><button class="chip">A5 · 12</button><button class="chip">A8 · 8</button></div>
-        <div class="grid-auto thumbs">${items.map((p, i) => `<div class="thumb">${art({ name: p.product, price: p.price, from: p.from || false, theme: ["amarela", "neutro", "horti"][i % 3], tag: p.dyn.toUpperCase() })}<span class="t-body-s">${p.format}</span></div>`).join("")}</div></div>`;
+        <div class="grid-auto thumbs" data-select data-unit="cartaz|cartazes">${items.map((p, i) => `<div class="thumb" data-item data-go="cartazVisualizar">${art({ name: p.product, price: p.price, from: p.from || false, theme: ["amarela", "neutro", "horti"][i % 3], tag: p.dyn.toUpperCase() })}<span class="t-body-s">${p.format}</span></div>`).join("")}</div></div>`;
       return scaffold(ctx, {
         top: topBar(ctx, { title: "Ofertas de fim de semana", subtitle: "38 cartazes · recebido 13/12", back: "cartazesLotes", printer: true }),
         body: byState(ctx, body, { offlineCached: true, empty: emptyState({ icon: "filter_alt_off", title: "Nenhum cartaz neste filtro", text: "Escolha outro formato para ver os cartazes.", fill: true }) })
-          + (ctx.state === "conteudo" ? `<div class="bottom-actions"><button class="btn filled" data-go="loteImprimir">${ic("print")}Imprimir 38 cartazes</button></div>` : ""),
+          + (ctx.state === "conteudo" ? `<div class="bottom-actions"><button class="btn filled" data-go="loteImprimir" data-print-btn>${ic("print")}Imprimir 38 cartazes</button></div>` : ""),
       });
     },
   });
