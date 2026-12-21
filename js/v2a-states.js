@@ -219,17 +219,18 @@
   }));
 
   // ---------- estado genérico a partir do inventário ----------
-  function generic(s, st, ctx, base) {
+  function generic(s, st, ctx, base, env) {
+    const { CALLER, CLS, draw } = env;
     const v = (s.inv.states || []).find((x) => x.id === st) || {};
     const shows = String(v.shows || ""), all = `${v.label || ""} ${shows}`;
     const q = quotes(shows);
     // estados que fecham a tela: volta para quem abriu (com o snackbar devolvido, se houver)
-    if (/^\s*(fecha|tela fecha|leitor fecha|scanner fecha|Fecha|Diálogo fecha|Salva loja)/.test(shows) || /^Fechamento/.test(v.label || "")) {
+    if (/^\s*(fecha|tela fecha|leitor fecha|scanner fecha|diálogo fecha|salva loja)/i.test(shows) || /^Fechamento/.test(v.label || "")) {
       const to = st === "lojaSelecionada" ? "atividades" : CALLER[s.id];
       if (to) { const h = draw(to, ctx); return /SHOW_SNACK_BAR|snackbar/i.test(shows) ? over(h, OV.snack(q.find((x) => /sucesso|salv/i.test(x)) || "Cartaz salvo com sucesso.")) : h; }
     }
     // abre outra tela
-    if (/\b(Abre|abre|Redireciona|redireciona|vai para|→|Avulsos →)/.test(shows) && !/Snackbar|Toast|PopupDialog/.test(shows.split(/[;.]/)[0])) {
+    if (/(\bAbre|\babre|\bRedireciona|\bredireciona|\bvai para|→)/.test(shows) && !/Snackbar|Toast|PopupDialog/.test(shows.split(/[;.]/)[0])) {
       const k = (shows.match(/\b([A-Z][A-Za-z0-9]+(?:Activity|Fragment|Dialog|MLKit|Kit))\b/g) || []).find((x) => CLS[x] && CLS[x] !== s.id);
       if (k) return draw(CLS[k], ctx);
       if (/aba CAMPOS/.test(shows)) return draw("cartazCampos", ctx);
@@ -245,8 +246,100 @@
     return base; // estado de comportamento: a tela fica igual
   }
 
+  /* ---------- v1 (antigo) ---------- */
+  const draw1 = (id, ctx, state) => { const s = V1.find((x) => x.id === id); return s ? (s._orig || s.render)({ ...ctx, state: state || (s.implStates || s.states || ["conteudo"])[0] }) : ""; };
+  const CLS1 = {};
+  V1.forEach((s) => [s.cls, s.inv && s.inv.cls].forEach((c) => String(c || "").replace(/\b([A-Z][A-Za-z0-9]+(?:Activity|Fragment|Dialog|MLKit|Kit))\b/g, (m, k) => { if (!CLS1[k]) CLS1[k] = s.id; })));
+  Object.assign(CLS1, { SplashActivity: "splash", LoginActivity: "login", DashboardActivity: "atividades", ProductPosterSearchActivity: "buscaCartaz", ReadEanPosterActivityMLKit: "leitorCartaz" });
+  const CALLER1 = { leitorCartaz: "cartazes", buscaCartaz: "cartazes", cartazVisualizar: "cartazes", loteCartazes: "atividades", loteFormato: "loteCartazes", loteImprimir: "loteFormato", ambiente: "login", loja: "atividades", bandeira: "login", buscarImpressoras: "impressoras", impressoraManual: "impressoras", imprimirFormato: "cartazes" };
+  const tf1Err = (html, lbl, msg, val) => dom(html, (d) => {
+    const f = [...d.querySelectorAll(".tf")].find((n) => (n.querySelector(".lbl") || {}).textContent === lbl || (n.querySelector("input") || {}).placeholder === lbl);
+    if (!f) return; f.style.borderColor = "#D32F2F"; f.style.borderWidth = "2px"; const l = f.querySelector(".lbl"); if (l) l.style.color = "#D32F2F";
+    if (val !== undefined) f.querySelector("input").setAttribute("value", val);
+    f.insertAdjacentHTML("afterend", `<div style="margin-top:-20px;font-size:12px;color:#D32F2F;padding-left:14px">${msg}</div>`);
+  });
+  const web1 = (loading) => (c) => dom(draw1("login", c), (d) => {
+    const box = d.querySelector(".tf").parentElement;
+    box.outerHTML = `<div style="margin-top:24px;background:#E5E5E5;border-radius:4px;padding:16px;display:flex;flex-direction:column;gap:10px;font-size:13px;color:#333;position:relative;overflow:hidden">${loading ? `<div style="position:absolute;top:0;left:0;height:3px;width:45%;background:#0B877D"></div>` : ""}
+      <b>Entrar com a conta corporativa</b><div style="background:#fff;border:1px solid #BBB;padding:8px;color:#777">usuario@empresa.com.br</div><div style="background:#fff;border:1px solid #BBB;padding:8px;color:#777">••••••••</div><div style="background:#2F5D9E;color:#fff;text-align:center;padding:8px">Entrar</div><small style="color:#888">&lt;host&gt;/Login/SamlLogin — página do provedor de identidade</small></div>`;
+  });
+  const kb = `<div class="kbA">${"qwertyuiop asdfghjkl zxcvbnm".split(" ").map((r) => `<div>${[...r].map((k) => `<span>${k}</span>`).join("")}</div>`).join("")}</div>`;
+  const amb1 = (c, fn) => dom(draw1("ambiente", c), fn);
+  const loja1 = (c, fn) => dom(draw1("loja", c), fn);
+  const MENU = { menuAtividades: "atividades", menuEtiquetas: "etiquetas", menuConferenciaEtiquetas: "etiquetas", menuEtiquetasTermicas: "termicas", menuAuditoriaPrecos: "auditoria", menuAuditoriaTermica: "auditoriaTermica", menuAuditoriaCartazes: "auditoriaCartazes", menuFacing: "facing", menuCartazesAvulsos: "cartazes", menuFitas: "fitas", menuConsultaProdutos: "consulta", menuComunicados: "comunicados", menuHistoricoImpressao: "historico", menuSolicitacaoRebaixa: "rebaixa", menuAssociarEsl: "eslAssociar", menuEtiquetasEletronicas: "esl", menuAssociarPratos: "pratos", menuCentralAjuda: "faq", menuImpressoraPortatil: "impressoras" };
+  const menu1 = (c, from) => { const m = V1.find((x) => x.id === "menu"); return (m._orig || m.render)({ ...c, state: "conteudo", from: V1.some((x) => x.id === from) ? from : "atividades" }); };
+  const ativ = (c, fn) => dom(draw1("atividades", c, "conteudo"), fn);
+  const onlyGroup = (title) => (c) => ativ(c, (d) => { let keep = false; [...d.querySelector(".body").children].forEach((n) => { if (n.classList.contains("sec")) keep = n.textContent.includes(title); if (!keep) n.remove(); }); });
+  const sinal = `<div style="margin:12px;background:#fff;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.2);padding:14px 16px;display:flex;align-items:center;gap:12px"><span class="icon" style="color:#E65100">event_busy</span><div style="flex:1;font-size:14px;color:#444">Veja sinalizações vencidas e próximas do vencimento.</div><button data-go="sinalizacoes" style="border:0;background:none;color:#0B877D;font:500 14px Roboto">Ver mais</button></div>`;
+  const tagRows = (swipe) => [["ARROZ TIO JOÃO TIPO 1 5KG", "Etiqueta Média · 7896006716112"], ["FEIJÃO CARIOCA KICALDO 1KG", "Etiqueta Pequena · 7896116900029"], ["CAFÉ PILÃO TRADICIONAL 500G", "Etiqueta Média · 7896089011983"]]
+    .map(([n, d], i) => `<div style="position:relative;overflow:hidden;border-bottom:1px solid #eee">${swipe && !i ? `<button data-go="etiquetas" data-toast="Etiqueta excluída" aria-label="Excluir" style="position:absolute;right:0;top:0;bottom:0;width:72px;border:0;background:#E53935;color:#fff"><span class="icon">delete</span></button>` : ""}<button class="row1" data-go="etiqueta" style="${swipe && !i ? "transform:translateX(-72px);" : ""}background:#fff;width:100%"><div class="m"><b style="font-weight:500;color:#333">${n}</b><div class="s">${d}</div></div></button></div>`).join("");
+  const SPEC1 = {
+    login: {
+      modoAdfs: web1(false), saasRedirecionaAdfs: web1(false), adfsCarregando: web1(true),
+      dialogTokenAdfsInvalido: (c) => over(web1(false)(c), OV.dialog("Oops!", "Token de autenticação inválido, tente novamente por favor.", "login")),
+      erroSenha: (c) => tf1Err(draw1("login", c), "Senha", "Senha inválida"),
+      erroUsuario: (c) => tf1Err(draw1("login", c), "Nome de usuário", "Usuário incorreto"),
+      erroUsuarioSenha: (c) => tf1Err(tf1Err(draw1("login", c), "Nome de usuário", "Usuário incorreto"), "Senha", "Senha inválida"),
+      tecladoAberto: (c) => over(hide(draw1("login", c), ['img[alt="pricefy"]']), kb),
+      atualizacaoFlexivel: (c) => over(draw1("login", c), `<div class="scrim"></div><div class="dlgB"><h3>Atualização disponível</h3><p>Uma nova versão do Pricefy está disponível no Google Play.</p><div class="bt"><button data-go="login" data-toast="Mais tarde">Mais tarde</button><button data-go="login" data-toast="Baixando atualização">Atualizar</button></div></div>`),
+    },
+    ambiente: {
+      botaoDesabilitado: (c) => amb1(c, (d) => { d.querySelector(".tf input").setAttribute("value", ""); const b = d.querySelector(".btn1"); b.setAttribute("disabled", ""); b.style.opacity = ".4"; }),
+      erroCodigoInvalido: (c) => tf1Err(draw1("ambiente", c), "Digite o código identificador", "Código inválido", "LOJATESTE"),
+    },
+    loja: {
+      filtrado: (c) => loja1(c, (d) => { const i = d.querySelector(".search1 input"); if (i) i.setAttribute("value", "silvio"); d.querySelectorAll(".lst button").forEach((b) => { if (!/SILVIO/.test(b.textContent)) b.remove(); else b.innerHTML = b.textContent.replace("SILVIO", '<mark style="background:#FFEB3B">SILVIO</mark>'); }); }),
+      filtroSemResultado: (c) => loja1(c, (d) => { const i = d.querySelector(".search1 input"); if (i) i.setAttribute("value", "xyz"); const l = d.querySelector(".lst"); if (l) l.innerHTML = ""; }),
+    },
+    bandeira: { toastErroLogin: (c) => over(draw1("bandeira", c), OV.toast("Ops:Não foi possível concluir o login")), logado: (c) => draw1("atividades", c, "conteudo") },
+    menu: {
+      ...Object.fromEntries(Object.entries(MENU).map(([k, to]) => [k, (c) => menu1(c, to)])),
+      lojaUnica: (c) => hide(menu1(c, "atividades"), ['.links [data-go="loja"]']),
+      nomeLoja: (c) => menu1(c, "atividades"),
+      trocarBandeira: (c) => draw1("bandeira", c), dialogSelecionarLoja: (c) => draw1("loja", c), dialogTrocarLoja: (c) => draw1("loja", c),
+      toolbarImpressao: (c) => dom(draw1("etiquetas", c), (d) => d.querySelector(".tb").insertAdjacentHTML("beforeend", `<button data-go="imprimirFormatoEtiquetas" data-toast="Imprimir" aria-label="Imprimir"><span class="icon">print</span></button>`)),
+      toolbarFacing: (c) => draw1("facing", c),
+      imprimirSemAssistente: (c) => draw1("etiquetasImprimirFormato", c),
+      toolbarSemAcoes: (c) => draw1("atividades", c, "conteudo"),
+      botoesDinamicos: (c) => draw1("cartazes", c, "conteudo"),
+      imprimirAssistente: (c) => over(draw1("etiquetas", c), OV.dialog("Permitir que Pricefy acesse fotos, mídia e arquivos no dispositivo?", "", "etiquetas", ["Negar", "Permitir"])),
+      sessaoPerdida: (c) => draw1("splash", c), logout: (c) => draw1("login", c),
+    },
+    atividades: {
+      grupoPositivacoes: onlyGroup("Positivações"), grupoLotesEtiquetas: onlyGroup("Etiquetas"), grupoLotesCartazes: onlyGroup("Cartazes"),
+      cardSinalizacoes: (c) => ativ(c, (d) => d.querySelector(".body").insertAdjacentHTML("afterbegin", sinal)),
+      soSinalizacoes: (c) => ativ(c, (d) => { d.querySelector(".body").innerHTML = sinal; }),
+      carregando: (c) => ativ(c, (d) => { d.querySelector(".body").innerHTML = ""; }),
+      erroRede: (c) => over(ativ(c, (d) => { d.querySelector(".body").innerHTML = `<div class="empty1"><span class="icon">assignment_turned_in</span><b>Nenhuma atividade pendente</b></div>`; }), OV.toast(" Nenhuma loja selecionada.")),
+      erroInesperado: (c) => over(draw1("atividades", c, "conteudo"), OV.toast("Ocorreu um erro inesperado.")),
+      sessaoPerdida: (c) => draw1("splash", c),
+    },
+    etiquetas: {
+      vazio: (c) => draw1("etiquetas", c),
+      modoConferencia: (c) => dom(draw1("etiquetas", c), (d) => { d.querySelector(".body").innerHTML = tagRows(false); }),
+      swipeExcluir: (c) => dom(draw1("etiquetas", c), (d) => { d.querySelector(".body").innerHTML = tagRows(true); }),
+      erroPremissa: (c) => over(dom(draw1("etiquetas", c), (d) => { d.querySelector(".body").innerHTML = `<div class="empty1"><span class="icon">assignment_turned_in</span><b>Nenhuma atividade pendente</b></div>`; }), OV.toast("Não foi possível carregar a premissa")),
+    },
+    cartazes: {
+      excluirCartaz: (c) => hide(draw1("cartazes", c, "conteudo"), [".row1:first-of-type"]),
+      imprimirSemAssistente: (c) => draw1("imprimirFormato", c),
+    },
+    imprimirFormato: { memoriaPerdida: (c) => draw1("splash", c) },
+    loteCartazes: {
+      dialogFiltro: (c) => over(draw1("loteCartazes", c, "conteudo"), `<div class="scrim"></div><div class="dlgB" role="dialog"><h3>Departamentos</h3>${["Mercearia", "Bebidas", "Hortifruti", "Açougue", "Padaria"].map((n, i) => `<label style="display:flex;gap:12px;align-items:center;padding:8px 0;font-size:15px"><input type="checkbox" ${i < 2 ? "checked" : ""}>${n}</label>`).join("")}<div class="bt"><button data-go="loteCartazes" data-toast="Filtro limpo">Limpar</button><button data-go="loteCartazes" data-toast="Filtro aplicado">Aplicar</button></div></div>`),
+    },
+    buscarImpressoras: {
+      vazio: (c) => over(dom(draw1("buscarImpressoras", c), (d) => { d.querySelector(".body").innerHTML = `<div class="empty1"><span class="icon">print_disabled</span><b>Nenhuma impressora encontrada</b><div>Você não criou nenhuma etiqueta até o momento...</div></div>`; }), OV.dialog("Nenhuma impressora encontrada", "Verifique se o bluetooth da impressora portátil está ligada e tente novamente", "buscarImpressoras")),
+    },
+    impressoraManual: {
+      erroApelido: (c) => tf1Err(draw1("impressoraManual", c), "Apelido", "Insira um apelido"),
+      erroMac: (c) => tf1Err(dom(draw1("impressoraManual", c), (d) => d.querySelector(".tf input").setAttribute("value", "ZQ520 balcão")), "Mac address", "Insira um mac address válido", "AC:3F:A4"),
+    },
+  };
+  const ENV2 = { CALLER, CLS, draw }, ENV1 = { CALLER: CALLER1, CLS: CLS1, draw: draw1 };
+
   const SHARED = ["buscaCartaz", "leitorCartaz", "cartazDinamica", "cartazCampos", "cartazFormato", "cartazFundo", "cartazVisualizar", "configImpressao", "loteCartazes", "loteFormato", "loteImprimir", "impressoras"];
-  [...R, ...V1.filter((s) => SHARED.includes(s.id))].forEach((s) => {
+  [...R, ...V1].forEach((s) => {
     if (!s.inv || !s.implStates || s.fromXml || s.stub) return;
     const miss = (s.states || []).filter((x) => !s.implStates.includes(x));
     if (!miss.length) return;
@@ -256,10 +349,11 @@
     s.render = (ctx) => {
       const st = ctx.state;
       if (!st || impl.includes(st)) return orig(ctx);
-      const f = SPEC[s.id] && SPEC[s.id][st];
+      const isV1 = !R.includes(s), own = isV1 && !SHARED.includes(s.id);
+      const f = own ? SPEC1[s.id] && SPEC1[s.id][st] : (SPEC[s.id] && SPEC[s.id][st]) || (isV1 && SPEC1[s.id] && SPEC1[s.id][st]);
       if (f) return f(ctx);
       if (v1 && /herdad/.test(s.cls || "") && (v1.states || []).includes(st) && (v1._orig || (v1.implStates || []).includes(st))) return v1.render(ctx);
-      return generic(s, st, ctx, orig({ ...ctx, state: impl[0] }));
+      return generic(s, st, ctx, orig({ ...ctx, state: impl[0] }), isV1 ? ENV1 : ENV2);
     };
     s.implStates = [...s.states];
   });

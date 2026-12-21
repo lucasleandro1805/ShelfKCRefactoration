@@ -89,7 +89,12 @@
 
   add({
     id: "bandeira", group: "Acesso", title: "Trocar bandeira", cls: "view/login/ChangeFlagActivity",
-    render: () => shell("Trocar bandeira", todo("view/login/ChangeFlagActivity"), { back: true }),
+    render: () => `<div class="v1"><div class="tb" style="background:var(--l-primary-dark, #035E57)"><button data-go="back" aria-label="Voltar">${ic("arrow_back")}</button><div class="t"></div></div>
+      <div class="body white" style="display:flex;flex-direction:column;padding:0 20px">
+        <div style="font:500 20px Roboto;color:#333;margin:24px 0 16px">Selecione a bandeira</div>
+        <div style="flex:1;overflow:auto">${["Shelf Supermercados", "Shelf Atacado", "Shelf Express"].map((n, i) => `<label class="opt1" style="padding:14px 0;border-bottom:1px solid #eee;display:flex;gap:16px;align-items:center"><span class="rd ${i ? "" : "on"}"></span>${n}</label>`).join("")}</div>
+        <button class="btn1" data-go="atividades" style="margin:16px 0 24px">Entrar</button>
+      </div></div>`,
   });
 
   /* ---------- Menu lateral ---------- */
