@@ -144,7 +144,7 @@
       <div style="font:500 18px Roboto;color:#444">Preencha os campos</div>
       <div class="tf"><span class="lbl">Apelido</span><input></div>
       <div class="tf"><span class="lbl">Mac address</span><input></div>
-      <button class="btn1">Adicionar</button></div>`, { back: true }),
+      <button class="btn1" data-go="impressoras" data-toast="Impressora adicionada">Adicionar</button></div>`, { back: true }),
   });
 
   /* ---------- Cartazes (posterSeparate) ---------- */

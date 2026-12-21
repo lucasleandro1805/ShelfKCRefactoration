@@ -246,8 +246,8 @@ Os dados são usados somente para operação, suporte, segurança e melhoria do 
     id: "loteEtiquetas", group: "Etiquetas", title: "Lote de etiquetas", ref: R("etiquetaLote"), cls: "view/menus/printLot/PrintTagsLotActivity (visual do v1)",
     render: () => page(tb("Etiquetas - Alteração Preços -", { tone: "teal", sub: "04 de abr." }), `
       ${[["1", "Número de Páginas"], ["3", "Quantidade de Etiquetas"], ["3", "Quantidade de Produtos"]].map(([n, l]) => `<div class="bigA"><span>${n}</span><small>${l}</small></div>`).join("")}
-      <div class="lblA">CONFIGURAÇÃO DA PÁGINA</div><button class="ddA">A4V${ic("arrow_drop_down")}</button>
-      <div class="lblA">IMPRESSORAS DISPONÍVEIS</div><button class="ddA">Teste${ic("arrow_drop_down")}</button>`,
+      <div class="lblA">CONFIGURAÇÃO DA PÁGINA</div><button class="ddA" data-toast="Lista de opções aberta">A4V${ic("arrow_drop_down")}</button>
+      <div class="lblA">IMPRESSORAS DISPONÍVEIS</div><button class="ddA" data-toast="Lista de opções aberta">Teste${ic("arrow_drop_down")}</button>`,
       { cls: "padA", foot: `<div class="footA"><button class="sqBtn" data-go="loteEtiquetasConfirmacao" data-toast="Enviado para impressão">ENVIAR PARA IMPRESSÃO</button><div class="acc">Você está acessando: ${M.stores[0].name}</div><div class="navTeal"></div></div>` }),
   });
 
