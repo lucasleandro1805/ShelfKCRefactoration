@@ -12,23 +12,23 @@
   const DRAWER = [
     ["atividades", "Atividades", "assignment_turned_in"],
     ["etiquetas", "Etiquetas", "local_offer"],
-    ["termicas", "Etiquetas Avulsas Termicas", "local_offer"],
-    ["auditoria", "Auditoria de Preços", "barcode_reader"],
-    ["auditoriaTermica", "Auditoria de Preços Térmica", "barcode_reader"],
-    ["auditoriaCartazes", "Auditoria de Cartazes", "barcode_reader"],
+    ["termicas", "Etiquetas avulsas termicas", "local_offer"],
+    ["auditoria", "Auditoria de preços", "barcode_reader"],
+    ["auditoriaTermica", "Auditoria de preços térmica", "barcode_reader"],
+    ["auditoriaCartazes", "Auditoria de cartazes", "barcode_reader"],
     ["facing", "Facing", "restore_page"],
-    ["cartazes", "Cartazes Avulsos", "request_quote"],
+    ["cartazes", "Cartazes avulsos", "request_quote"],
     ["fitas", "Fitas", "bookmark"],
-    ["consulta", "Consulta de Produtos", "search"],
+    ["consulta", "Consulta de produtos", "search"],
     ["comunicados", "Comunicados", "forum"],
-    ["historico", "Histórico de Impressão", "print"],
-    ["rebaixa", "Solicitação de Rebaixa", "trending_down"],
-    ["eslAssociar", "Associar Etiqueta Eletrônica", "tablet_android"],
-    ["esl", "Etiquetas Eletrônicas", "tablet_android"],
-    ["pratos", "Associar Pratos", "tablet_android"],
-    ["eslImplantar", "Implantar Etiqueta Eletrônica", "tablet_android"],
+    ["historico", "Histórico de impressão", "print"],
+    ["rebaixa", "Solicitação de rebaixa", "trending_down"],
+    ["eslAssociar", "Associar etiqueta eletrônica", "tablet_android"],
+    ["esl", "Etiquetas eletrônicas", "tablet_android"],
+    ["pratos", "Associar pratos", "tablet_android"],
+    ["eslImplantar", "Implantar etiqueta eletrônica", "tablet_android"],
     ["faq", "Central de ajuda", "help"],
-    ["impressoras", "Conectar Impressora Portátil", "settings"],
+    ["impressoras", "Conectar impressora portátil", "settings"],
   ];
 
   const toolbar = (title, o = {}) => `<div class="tb">
@@ -43,8 +43,7 @@
     const active = ctx.from || "atividades";
     return `<div class="scrim" data-go="back"></div><nav class="drawer">
       <div class="hd">
-        <img src="assets/brand/ic_logo_pricefy_horizontal.svg" alt="">
-        <div class="store">${M.currentStore.name}</div>
+        <div style="display:flex;align-items:center;gap:14px">${ic("storefront", "font-size:44px;color:#fff;opacity:.9")}<div class="store" style="margin:0">${M.currentStore.name}</div></div>
         <div class="links"><button data-go="loja">Trocar loja</button><button data-go="bandeira">Trocar bandeira</button></div>
         <div class="u">${M.user.name}</div><div class="e">${M.user.email}</div>
       </div>
@@ -58,11 +57,11 @@
     id: "login", group: "Acesso", title: "Login", cls: "view/login/LoginActivity", ref: "assets/v1/login.png",
     render: () => `<div class="v1"><div class="body white" style="padding:0 20px;display:flex;flex-direction:column">
       <span class="ver" style="position:static;margin-top:8px">Ver.${M.version.v1}</span>
-      <img src="assets/brand/ic_logo_pricefy_horizontal.svg" alt="pricefy" style="width:190px;align-self:center;margin:24px 0 auto">
+      <img src="assets/brand/ic_pricefylogo.svg" alt="pricefy" style="width:150px;align-self:center;margin:24px 0 auto">
       <div style="display:flex;flex-direction:column;gap:24px;margin-top:40px">
-        <div class="tf"><span class="lbl">Nome de usuário</span><input value="${M.user.email}"></div>
+        <div class="tf"><input placeholder="Nome de usuário" aria-label="Nome de usuário"></div>
         <div class="tf"><input type="password" placeholder="Senha">${ic("visibility", "color:#555")}</div>
-        <button class="btn1" data-go="loja">Entrar</button>
+        <button class="btn1" style="text-transform:none" data-go="loja">Entrar</button>
       </div>
       <button class="link" style="margin:auto 0 28px" data-go="ambiente">Escolher ambiente de acesso</button>
     </div></div>`,

@@ -380,6 +380,19 @@
     });
     return changed ? t.innerHTML : html;
   };
+  // Capturas reais do v1 (emulador, build hml 3.3.0) para comparar lado a lado
+  const R1 = "assets/v1/real/";
+  const REFS1 = { login: {}, ambiente: {}, atividades: {}, menu: {}, etiquetas: {}, termicas: {}, auditoria: {}, auditoriaTermica: {}, facing: {}, cartazes: {},
+    historico: {}, rebaixa: {}, faq: {}, impressoras: {}, loteEtiquetas: {}, leitorEtiqueta: {},
+    novaEtiqueta: { vazio: "novaEtiquetaVazio" }, buscarImpressoras: { vazio: "buscarImpressorasVazio" } };
+  const ESL1 = V1.find((x) => x.id === "eslAssociar"); if (ESL1) ESL1.ref = R1 + "esl.jpg";
+  Object.entries(REFS1).forEach(([id, st]) => {
+    const s = V1.find((x) => x.id === id); if (!s) return;
+    s.ref = R1 + id + ".jpg";
+    if (id === "buscarImpressoras") s.ref = null;
+    const r = {}; Object.entries(st).forEach(([k, f]) => (r[k] = R1 + f + ".jpg")); s.refs = { ...(s.refs || {}), ...r };
+  });
+
   [["v2a", R], ["v1", V1]].forEach(([ver, list]) => list.forEach((s) => {
     if (s.fromXml || s.stub || s._wired) return;
     const r = s.render; s._wired = true;
