@@ -393,11 +393,23 @@
     rebaixaBusca: {}, rebaixaProduto: {}, rebaixaFormulario: {}, rebaixaFotos: {}, rebaixaFoto: {}, rebaixaDetalhe: {},
     pratos: {}, pratosPrincipal: {}, pratoBusca: {}, pratosErros: {},
     auditoriaCartazResumo: {}, auditoriaResumo: {}, auditoriaTermicaTipoEtiqueta: {}, auditoriaTipoEtiqueta: {}, buscaProduto: {}, camera: {}, cameraConfirmacao: {}, dialogCriarEtiqueta: {}, eslPendencias: {}, eslPendenciasPagina: {}, etiqueta: {}, etiquetaCampos: {}, etiquetaDinamica: {}, etiquetaFormato: {}, filtros: {}, fitaVisualizar: {}, leitorAuditoria: {}, leitorAuditoriaCartaz: {}, leitorAuditoriaTermica: { impressoraDesconectada: "leitorAuditoriaTermica" }, leitorEslReassociar: {}, loteCartazes: {}, positivacao: {}, positivacaoGrade: {} };
+  // terceira leva (impressora e leitura de código fictícias na build mockada)
+  Object.assign(REFS1, { assistenteImpressao: {}, auditoriaCartazes: {}, auditoriaFormato: {}, auditoriaImprimir: {}, auditoriaListaImpressao: {},
+    eslAssociacaoDigitada: {}, eslBuscaProduto: {}, eslDashboard: {}, eslExplorador: {}, eslHistorico: {}, eslModo: {}, facingConfirmacao: {},
+    fitaSucesso: {}, impressoraManual: {}, leitorRebaixa: {}, leitorTermico: {}, loteFormato: {}, loteImprimir: {},
+    buscarImpressoras: { vazio: "buscarImpressorasVazio" }, impressoras: { impressoraConectada: "impressorasImpressoraConectada" },
+    auditoriaResumo: { dialogConcluir: "auditoriaResumoDialogConcluir" }, eslRevisao: { dialogConfirmar: "eslRevisaoDialogConfirmar" },
+    etiquetaTermica: { carregando: "etiquetaTermicaCarregando" }, fitaVisualizar: { dialogSelecaoImpressora: "fitaVisualizarDialogSelecaoImpressora" },
+    leitorAuditoria: { cardPrecoOk: "leitorAuditoriaCardPrecoOk", cardDivergente: "leitorAuditoriaCardDivergente", cardNaoEncontrado: "leitorAuditoriaCardNaoEncontrado" },
+    leitorAuditoriaCartaz: { cardPrecoOk: "leitorAuditoriaCartazCardPrecoOk", dialogDivergencia: "leitorAuditoriaCartazDialogDivergencia" },
+    leitorAuditoriaTermica: { impressoraDesconectada: "leitorAuditoriaTermicaDesconectada", cardPrecoOk: "leitorAuditoriaTermicaCardPrecoOk",
+      dialogImprimirRegular: "leitorAuditoriaTermicaDialogImprimirRegular", imprimindo: "leitorAuditoriaTermicaImprimindo" },
+    leitorEslDesassociar: { comEtiquetas: "leitorEslDesassociarComEtiquetas" },
+    leitorEslProduto: { produtoSelecionado: "leitorEslProdutoProdutoSelecionado", enviadoFila: "leitorEslProdutoEnviadoFila" } });
   const ESL1 = V1.find((x) => x.id === "eslAssociar"); if (ESL1) ESL1.ref = R1 + "eslAssociar.jpg";
   Object.entries(REFS1).forEach(([id, st]) => {
     const s = V1.find((x) => x.id === id); if (!s) return;
     s.ref = R1 + id + ".jpg";
-    if (id === "buscarImpressoras") s.ref = null;
     const r = {}; Object.entries(st).forEach(([k, f]) => (r[k] = R1 + f + ".jpg")); s.refs = { ...(s.refs || {}), ...r };
   });
   // Capturas reais do v2 atual na build mockada (Shelf/mocked/v2, dados fictícios); só preenche onde não há captura real
@@ -409,6 +421,17 @@
     leitorEtiqueta: {}, buscaEtiqueta: {}, dialogCriarEtiqueta: {}, leitorEslProduto: {},
     buscarImpressoras: { verificandoBluetooth: "buscarImpressorasVerificandoBluetooth" },
     assistenteComunicados: {}, auditoriaCartazResumo: {}, auditoriaCartazes: {}, auditoriaResumo: {}, auditoriaTermicaTipoEtiqueta: {}, auditoriaTipoEtiqueta: {}, buscaProduto: {}, comunicadoDetalhe: {}, comunicados: {}, consulta: {}, consultaDetalhe: {}, eslPendencias: {}, eslPendenciasPagina: {}, facingConfig: {}, fitaConfig: {}, fitaNova: {}, fitaVisualizar: {}, historicoAvulsos: {}, leitorAuditoria: {}, leitorAuditoriaCartaz: {}, leitorAuditoriaTermica: { impressoraDesconectada: "leitorAuditoriaTermica" }, leitorEslReassociar: {}, leitorFacing: {}, leitorTermico: {}, pratoBusca: {}, pratos: {}, pratosErros: {}, pratosPrincipal: {}, rebaixaBusca: {}, rebaixaDetalhe: {}, rebaixaFormulario: {}, rebaixaFoto: {}, rebaixaFotos: {}, rebaixaProduto: {} };
+  // terceira leva (impressora e leitura de código fictícias na build mockada)
+  Object.assign(REFS2, { assistenteImpressao: {}, auditoriaFormato: {}, auditoriaImprimir: {}, auditoriaListaImpressao: {},
+    eslAssociacaoDigitada: {}, eslExplorador: {}, eslHistorico: {}, eslModo: {}, facingConfirmacao: {}, fitaSucesso: {},
+    impressoraManual: {}, leitorRebaixa: {}, loteFormato: {}, loteImprimir: {},
+    impressoras: { impressoraConectada: "impressorasImpressoraConectada" }, auditoriaResumo: { dialogConcluir: "auditoriaResumoDialogConcluir" },
+    eslBuscaProduto: { resultados: "eslBuscaProdutoResultados" }, eslRevisao: { dialogConfirmar: "eslRevisaoDialogConfirmar" },
+    etiquetaTermica: { menuAberto: "etiquetaTermicaMenuAberto" }, fitaVisualizar: { dialogSelecaoImpressora: "fitaVisualizarDialogSelecaoImpressora" },
+    leitorAuditoria: { cardPrecoOk: "leitorAuditoriaCardPrecoOk", cardDivergente: "leitorAuditoriaCardDivergente", cardNaoEncontrado: "leitorAuditoriaCardNaoEncontrado" },
+    leitorAuditoriaTermica: { impressoraDesconectada: "leitorAuditoriaTermica", cardPrecoOk: "leitorAuditoriaTermicaCardPrecoOk",
+      dialogImprimirRegular: "leitorAuditoriaTermicaDialogImprimirRegular", imprimindo: "leitorAuditoriaTermicaImprimindo" },
+    leitorEslDesassociar: { comEtiquetas: "leitorEslDesassociarComEtiquetas" } });
   Object.entries(REFS2).forEach(([id, st]) => {
     const s = R.find((x) => x.id === id); if (!s) return;
     if (!s.ref || !s.ref.startsWith(R2)) s.ref = R2 + id + ".jpg";
