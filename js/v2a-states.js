@@ -406,6 +406,18 @@
       dialogImprimirRegular: "leitorAuditoriaTermicaDialogImprimirRegular", imprimindo: "leitorAuditoriaTermicaImprimindo" },
     leitorEslDesassociar: { comEtiquetas: "leitorEslDesassociarComEtiquetas" },
     leitorEslProduto: { produtoSelecionado: "leitorEslProdutoProdutoSelecionado", enviadoFila: "leitorEslProdutoEnviadoFila" } });
+  // quarta leva (famílias e multiassociação do ESL, modos de erro do mock, PDF local e impressão sem assistente)
+  Object.assign(REFS1, { splash: {}, imprimirFormato: {}, loteEtiquetasConfirmacao: {}, erroRede: {}, eslProdutoOuFamilia: {}, eslEscolherFamilia: {},
+    eslProdutosFamilia: {}, eslAssociacaoFamiliaDigitada: {}, eslMultiRevisao: {}, leitorEslReassociarFamilia: {},
+    configImpressao: { sucessoImpressao: "configImpressaoSucessoImpressao" }, etiquetasImprimir: { sucessoImpressao: "etiquetasImprimirSucessoImpressao" },
+    leitorEslFamilia: { familiaSelecionada: "leitorEslFamiliaFamiliaSelecionada", enviadoFila: "leitorEslFamiliaEnviadoFila" },
+    eslBuscaFamilia: { resultados: "eslBuscaFamiliaResultados" },
+    leitorEslMulti: { etiquetaLida: "leitorEslMultiEtiquetaLida", comProdutos: "leitorEslMultiComProdutos" },
+    esl: { multiAssociacao: "eslMultiAssociacao" }, atividades: { erroInesperado: "atividadesErroInesperado" },
+    auditoria: { erroRede: "auditoriaErroRede" }, auditoriaTermica: { erroRede: "auditoriaTermicaErroRede" },
+    auditoriaCartazes: { erroRede: "auditoriaCartazesErroRede" },
+    etiquetaTermica: { carregando: "etiquetaTermicaCarregando", sucesso: "etiquetaTermicaSucesso" },
+    assistenteImprimirGondola: { impresso: "assistenteImprimirGondolaImpresso" } });
   const ESL1 = V1.find((x) => x.id === "eslAssociar"); if (ESL1) ESL1.ref = R1 + "eslAssociar.jpg";
   Object.entries(REFS1).forEach(([id, st]) => {
     const s = V1.find((x) => x.id === id); if (!s) return;
@@ -432,6 +444,16 @@
     leitorAuditoriaTermica: { impressoraDesconectada: "leitorAuditoriaTermica", cardPrecoOk: "leitorAuditoriaTermicaCardPrecoOk",
       dialogImprimirRegular: "leitorAuditoriaTermicaDialogImprimirRegular", imprimindo: "leitorAuditoriaTermicaImprimindo" },
     leitorEslDesassociar: { comEtiquetas: "leitorEslDesassociarComEtiquetas" } });
+  // quarta leva (famílias e multiassociação do ESL, modos de erro do mock, PDF local e impressão sem assistente)
+  Object.assign(REFS2, { erroRede: {}, etiquetaFormato: {}, etiquetaCampos: {}, loteEtiquetasConfirmacao: {}, eslProdutoOuFamilia: {},
+    eslEscolherFamilia: {}, eslProdutosFamilia: {}, eslAssociacaoFamiliaDigitada: {}, eslMultiRevisao: {}, leitorEslReassociarFamilia: {},
+    atividadesLista: { erro: "atividadesListaErro" }, etiquetaDinamica: { dialogConfirmarDinamica: "etiquetaDinamicaDialogConfirmarDinamica" },
+    etiquetasImprimir: { sucessoImpressao: "etiquetasImprimirSucessoImpressao" },
+    etiquetaTermica: { menuAberto: "etiquetaTermicaMenuAberto", sucesso: "etiquetaTermicaSucesso" },
+    leitorEslFamilia: { familiaSelecionada: "leitorEslFamiliaFamiliaSelecionada", enviadoFila: "leitorEslFamiliaEnviadoFila" },
+    eslBuscaFamilia: { resultados: "eslBuscaFamiliaResultados" },
+    leitorEslMulti: { etiquetaLida: "leitorEslMultiEtiquetaLida", comProdutos: "leitorEslMultiComProdutos" },
+    esl: { multiAssociacao: "eslMultiAssociacao" } });
   Object.entries(REFS2).forEach(([id, st]) => {
     const s = R.find((x) => x.id === id); if (!s) return;
     if (!s.ref || !s.ref.startsWith(R2)) s.ref = R2 + id + ".jpg";
