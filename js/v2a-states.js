@@ -382,15 +382,34 @@
   };
   // Capturas reais do v1 (emulador, build hml 3.3.0) para comparar lado a lado
   const R1 = "assets/v1/real/";
-  const REFS1 = { login: {}, ambiente: {}, atividades: {}, menu: {}, etiquetas: {}, termicas: {}, auditoria: {}, auditoriaTermica: {}, facing: {}, cartazes: {},
-    historico: {}, rebaixa: {}, faq: {}, impressoras: {}, loteEtiquetas: {}, leitorEtiqueta: {},
-    novaEtiqueta: { vazio: "novaEtiquetaVazio" }, buscarImpressoras: { vazio: "buscarImpressorasVazio" } };
-  const ESL1 = V1.find((x) => x.id === "eslAssociar"); if (ESL1) ESL1.ref = R1 + "esl.jpg";
+  const REFS1 = { login: {}, ambiente: {}, atividades: {}, menu: {}, etiquetas: {}, termicas: {}, auditoria: {}, auditoriaTermica: {}, facing: {},
+    cartazes: { vazio: "cartazesVazio" }, historico: {}, rebaixa: { vazio: "rebaixaVazio" }, faq: {}, impressoras: {}, loteEtiquetas: {}, leitorEtiqueta: {},
+    novaEtiqueta: { vazio: "novaEtiquetaVazio" }, buscarImpressoras: { vazio: "buscarImpressorasVazio" },
+    // build mockada (Shelf/mocked/v1, dados fictícios): telas que o login de teste não alcança
+    loja: {}, bandeira: {}, vencimentos: {}, esl: {}, consulta: {}, consultaDetalhe: {}, comunicados: {}, comunicadoDetalhe: {},
+    assistenteInicio: {}, assistenteTela: {}, assistenteComunicados: {}, assistenteImprimirGondola: {}, seletorImpressora: {},
+    buscaCartaz: {}, leitorCartaz: {}, cartazDinamica: {}, cartazFormato: {}, cartazFundo: {}, cartazCampos: {}, cartazVisualizar: {},
+    fitas: {}, fitaNova: {}, fitaConfig: {}, facingConfig: {}, leitorFacing: {}, historicoAvulsos: {}, historicoLotes: {},
+    rebaixaBusca: {}, rebaixaProduto: {}, rebaixaFormulario: {}, rebaixaFotos: {}, rebaixaFoto: {}, rebaixaDetalhe: {},
+    pratos: {}, pratosPrincipal: {}, pratoBusca: {}, pratosErros: {} };
+  const ESL1 = V1.find((x) => x.id === "eslAssociar"); if (ESL1) ESL1.ref = R1 + "eslAssociar.jpg";
   Object.entries(REFS1).forEach(([id, st]) => {
     const s = V1.find((x) => x.id === id); if (!s) return;
     s.ref = R1 + id + ".jpg";
     if (id === "buscarImpressoras") s.ref = null;
     const r = {}; Object.entries(st).forEach(([k, f]) => (r[k] = R1 + f + ".jpg")); s.refs = { ...(s.refs || {}), ...r };
+  });
+  // Capturas reais do v2 atual na build mockada (Shelf/mocked/v2, dados fictícios); só preenche onde não há captura real
+  const R2 = "assets/v2-atual/real/";
+  const REFS2 = { loja: {}, bandeira: {}, atividadeLote: {}, atividadeComunicado: {}, atividadeRemocao: {},
+    cartazesAvulsos: { vazio: "cartazesAvulsosVazio" }, cartazesLotes: { vazio: "cartazesLotesVazio" }, loteCartazes: {}, fitas: {}, filtros: {},
+    cartazDinamica: {}, cartazFormato: {}, cartazFundo: {}, cartazCampos: {}, cartazVisualizar: {},
+    assistenteInicio: {}, assistenteTela: {}, assistenteImprimirGondola: {}, seletorImpressora: {},
+    leitorEtiqueta: {}, buscaEtiqueta: {}, dialogCriarEtiqueta: {} };
+  Object.entries(REFS2).forEach(([id, st]) => {
+    const s = R.find((x) => x.id === id); if (!s) return;
+    if (!s.ref || !s.ref.startsWith(R2)) s.ref = R2 + id + ".jpg";
+    const r = {}; Object.entries(st).forEach(([k, f]) => (r[k] = R2 + f + ".jpg")); s.refs = { ...r, ...(s.refs || {}) };
   });
 
   [["v2a", R], ["v1", V1]].forEach(([ver, list]) => list.forEach((s) => {
