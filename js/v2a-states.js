@@ -391,7 +391,8 @@
     buscaCartaz: {}, leitorCartaz: {}, cartazDinamica: {}, cartazFormato: {}, cartazFundo: {}, cartazCampos: {}, cartazVisualizar: {},
     fitas: {}, fitaNova: {}, fitaConfig: {}, facingConfig: {}, leitorFacing: {}, historicoAvulsos: {}, historicoLotes: {},
     rebaixaBusca: {}, rebaixaProduto: {}, rebaixaFormulario: {}, rebaixaFotos: {}, rebaixaFoto: {}, rebaixaDetalhe: {},
-    pratos: {}, pratosPrincipal: {}, pratoBusca: {}, pratosErros: {} };
+    pratos: {}, pratosPrincipal: {}, pratoBusca: {}, pratosErros: {},
+    auditoriaCartazResumo: {}, auditoriaResumo: {}, auditoriaTermicaTipoEtiqueta: {}, auditoriaTipoEtiqueta: {}, buscaProduto: {}, camera: {}, cameraConfirmacao: {}, dialogCriarEtiqueta: {}, eslPendencias: {}, eslPendenciasPagina: {}, etiqueta: {}, etiquetaCampos: {}, etiquetaDinamica: {}, etiquetaFormato: {}, filtros: {}, fitaVisualizar: {}, leitorAuditoria: {}, leitorAuditoriaCartaz: {}, leitorAuditoriaTermica: { impressoraDesconectada: "leitorAuditoriaTermica" }, leitorEslReassociar: {}, loteCartazes: {}, positivacao: {}, positivacaoGrade: {} };
   const ESL1 = V1.find((x) => x.id === "eslAssociar"); if (ESL1) ESL1.ref = R1 + "eslAssociar.jpg";
   Object.entries(REFS1).forEach(([id, st]) => {
     const s = V1.find((x) => x.id === id); if (!s) return;
@@ -405,7 +406,9 @@
     cartazesAvulsos: { vazio: "cartazesAvulsosVazio" }, cartazesLotes: { vazio: "cartazesLotesVazio" }, loteCartazes: {}, fitas: {}, filtros: {},
     cartazDinamica: {}, cartazFormato: {}, cartazFundo: {}, cartazCampos: {}, cartazVisualizar: {},
     assistenteInicio: {}, assistenteTela: {}, assistenteImprimirGondola: {}, seletorImpressora: {},
-    leitorEtiqueta: {}, buscaEtiqueta: {}, dialogCriarEtiqueta: {} };
+    leitorEtiqueta: {}, buscaEtiqueta: {}, dialogCriarEtiqueta: {}, leitorEslProduto: {},
+    buscarImpressoras: { verificandoBluetooth: "buscarImpressorasVerificandoBluetooth" },
+    assistenteComunicados: {}, auditoriaCartazResumo: {}, auditoriaCartazes: {}, auditoriaResumo: {}, auditoriaTermicaTipoEtiqueta: {}, auditoriaTipoEtiqueta: {}, buscaProduto: {}, comunicadoDetalhe: {}, comunicados: {}, consulta: {}, consultaDetalhe: {}, eslPendencias: {}, eslPendenciasPagina: {}, facingConfig: {}, fitaConfig: {}, fitaNova: {}, fitaVisualizar: {}, historicoAvulsos: {}, leitorAuditoria: {}, leitorAuditoriaCartaz: {}, leitorAuditoriaTermica: { impressoraDesconectada: "leitorAuditoriaTermica" }, leitorEslReassociar: {}, leitorFacing: {}, leitorTermico: {}, pratoBusca: {}, pratos: {}, pratosErros: {}, pratosPrincipal: {}, rebaixaBusca: {}, rebaixaDetalhe: {}, rebaixaFormulario: {}, rebaixaFoto: {}, rebaixaFotos: {}, rebaixaProduto: {} };
   Object.entries(REFS2).forEach(([id, st]) => {
     const s = R.find((x) => x.id === id); if (!s) return;
     if (!s.ref || !s.ref.startsWith(R2)) s.ref = R2 + id + ".jpg";
