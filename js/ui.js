@@ -7,7 +7,8 @@
 
   const BRANDS = {
     pricefy: { name: "Pricefy", logo: "assets/brand/ic_logo_pricefy_horizontal.svg", mark: "assets/brand/ic_logo_pricefy.svg" },
-    shelf: { name: "Shelf", logo: null, mark: "assets/brand/ic_logo_pricefy.svg" },
+    // Provisório: não há logo do Shelf no projeto (o flavor shelf do app real usa os ícones do Pricefy).
+    shelf: { name: "Shelf", logo: "assets/brand/shelf_logo_provisorio.svg", mark: "assets/brand/shelf_marca_provisoria.svg" },
   };
 
   // Destinos principais (barra inferior em compacto, rail em médio/expandido)
@@ -22,6 +23,18 @@
   function brandMark(ctx) {
     const b = BRANDS[ctx.brand] || BRANDS.pricefy;
     return `<img src="${b.mark}" alt="" style="width:28px;height:28px">`;
+  }
+  // Logo horizontal da marca (abertura do onboarding, cabeçalhos)
+  function brandLogo(ctx, h = 28) {
+    const b = BRANDS[ctx.brand] || BRANDS.pricefy;
+    // Shelf provisório: texto na cor primária do tema, para funcionar no claro e no escuro
+    if (ctx.brand === "shelf") return `<span role="img" aria-label="Shelf" style="font:700 ${Math.round(h * 0.9)}px/${h}px var(--font);letter-spacing:-0.5px;color:var(--primary)">Shelf</span>`;
+    return `<img src="${b.logo}" alt="${b.name}" style="height:${h}px">`;
+  }
+  // Símbolo grande da marca (abertura)
+  function brandSymbol(ctx, w = 88) {
+    const b = BRANDS[ctx.brand] || BRANDS.pricefy;
+    return `<img src="${b.mark}" alt="" style="width:${w}px">`;
   }
 
   function storeSwitcher(ctx) {
@@ -161,5 +174,5 @@
     </${tag}>`;
   }
 
-  window.UI = { ic, BRANDS, NAV, topBar, navBar, navRail, scaffold, offlineState, errorState, emptyState, skeleton, byState, sectionHead, metricCard, listItem, printerAction, brandMark };
+  window.UI = { ic, BRANDS, NAV, topBar, navBar, navRail, scaffold, offlineState, errorState, emptyState, skeleton, byState, sectionHead, metricCard, listItem, printerAction, brandMark, brandLogo, brandSymbol };
 })();

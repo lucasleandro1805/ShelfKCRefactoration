@@ -18,7 +18,7 @@
     v2atual: { cls: "v2.pricefy.ui.activities.splash.SplashActivity" },
     render: (ctx) => `<div class="app no-nav"><main class="main" style="display:grid;place-items:center;background:var(--primary-container)">
       <div class="col" style="align-items:center;gap:20px;text-align:center;padding:24px">
-        <img src="assets/brand/ic_logo_pricefy.svg" alt="" style="width:88px">
+        ${UI.brandSymbol(ctx)}
         <div class="t-title-l" style="color:var(--on-primary-container)">${ctx.brandName}</div>
         ${ctx.state === "atualizando"
           ? `<div class="col" style="align-items:center;gap:8px;max-width:280px"><div class="t-title-s" style="color:var(--on-primary-container)">Atualizando seus dados</div>
