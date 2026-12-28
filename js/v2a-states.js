@@ -418,6 +418,10 @@
     auditoriaCartazes: { erroRede: "auditoriaCartazesErroRede" },
     etiquetaTermica: { carregando: "etiquetaTermicaCarregando", sucesso: "etiquetaTermicaSucesso" },
     assistenteImprimirGondola: { impresso: "assistenteImprimirGondolaImpresso" } });
+  // quinta leva (formatos de etiqueta, inconsistências, positivação, edição em lote)
+  Object.assign(REFS1, { etiquetasImprimirFormato: {}, errosCartaz: {}, positivacaoImagem: {}, cartazEditor: {},
+    loteEditar: {}, loteEditarFormato: {}, loteEditarFundo: {} });
+  Object.assign(REFS1.etiquetasImprimir = REFS1.etiquetasImprimir || {}, { dialogInconsistencias: "etiquetasImprimirDialogInconsistencias" });
   const ESL1 = V1.find((x) => x.id === "eslAssociar"); if (ESL1) ESL1.ref = R1 + "eslAssociar.jpg";
   Object.entries(REFS1).forEach(([id, st]) => {
     const s = V1.find((x) => x.id === id); if (!s) return;
@@ -454,6 +458,12 @@
     eslBuscaFamilia: { resultados: "eslBuscaFamiliaResultados" },
     leitorEslMulti: { etiquetaLida: "leitorEslMultiEtiquetaLida", comProdutos: "leitorEslMultiComProdutos" },
     esl: { multiAssociacao: "eslMultiAssociacao" } });
+  // quinta leva (busca de cartaz, impressão sem assistente, inconsistências, atividade concluída, edição em lote)
+  Object.assign(REFS2, { splash: {}, onboardingPasso1: {}, imprimirFormato: {}, etiquetasImprimirFormato: {}, errosCartaz: {}, atividadeConcluida: {},
+    cartazEditor: {}, loteEditar: {}, loteEditarFormato: {}, loteEditarFundo: {},
+    buscaCartaz: { resultados: "buscaCartazResultados" },
+    configImpressao: { sucessoImpressao: "configImpressaoSucessoImpressao", dialogInconsistenciasVarias: "configImpressaoDialogInconsistenciasVarias" } });
+  Object.assign(REFS2.etiquetasImprimir, { dialogInconsistencias: "etiquetasImprimirDialogInconsistencias" });
   Object.entries(REFS2).forEach(([id, st]) => {
     const s = R.find((x) => x.id === id); if (!s) return;
     if (!s.ref || !s.ref.startsWith(R2)) s.ref = R2 + id + ".jpg";
