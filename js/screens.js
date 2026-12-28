@@ -217,7 +217,7 @@
 
   add({
     id: "etiquetas", group: "Início", title: "Etiquetas",
-    states: [...ALL, "semImpressora"],
+    states: [...ALL, "semImpressora", "erroLotes"],
     v1: { img: "assets/v1/etiquetas.png", cls: "view/menus/tags (SearchTagActivity e afins)" },
     v2atual: { img: "assets/v2-atual/etiquetas.png", cls: "v2.pricefy.ui.features.tags (aba Etiquetas)" },
     render: (ctx) => {
@@ -227,8 +227,9 @@
         ${sectionHead("Gerenciar", "Etiquetas já criadas")}
         <div class="grid-2">
           ${metricCard({ value: 0, label: "Avulsas", desc: "Etiquetas criadas uma a uma", icon: "sell", go: "" })}
-          ${metricCard({ value: 2, label: "Lotes", desc: "Grupos para impressão", icon: "inventory_2", go: "" })}
+          ${metricCard({ value: ctx.state === "erroLotes" ? "—" : 2, label: "Lotes", desc: ctx.state === "erroLotes" ? "Não foi possível contar agora" : "Grupos para impressão", icon: "inventory_2", go: "" })}
         </div>
+        ${ctx.state === "erroLotes" ? `<div class="notice">${ic("cloud_off")}<div class="txt"><div class="t1">Não foi possível carregar os lotes</div><div class="t2">O resto da tela funciona normalmente. Os lotes aparecem quando o servidor responder.</div><div class="act"><button class="btn text" data-state="conteudo" data-toast="Lotes carregados">${ic("refresh")}Tentar de novo</button></div></div></div>` : ""}
         <div class="list">${listItem({ tile: "fact_check", t1: "Auditoria de etiquetas", t2: "Confira se o preço da gôndola está certo", go: "" })}</div>
         ${sectionHead("Térmica", "Imprima na hora pela impressora portátil")}
         ${noPrinter ? `<div class="notice">${ic("print_disabled")}<div class="txt"><div class="t1">Nenhuma impressora conectada</div><div class="t2">Conecte uma impressora portátil para criar e auditar etiquetas térmicas.</div>
@@ -241,12 +242,13 @@
       return scaffold(c, {
         top: topBar(c, { kind: "home", title: "Etiquetas", printer: true }),
         nav: "etiquetas",
-        body: ctx.state === "semImpressora" ? body : byState(ctx, body, { offlineCached: true, empty: emptyState({ icon: "sell", title: "Nenhuma etiqueta ainda", text: "Crie etiquetas avulsas ou monte um lote para imprimir de uma vez.", action: "Nova etiqueta" }) }),
+        body: ctx.state === "semImpressora" || ctx.state === "erroLotes" ? body : byState(ctx, body, { offlineCached: true, empty: emptyState({ icon: "sell", title: "Nenhuma etiqueta ainda", text: "Crie etiquetas avulsas ou monte um lote para imprimir de uma vez.", action: "Nova etiqueta" }) }),
       });
     },
     notes: [
       "\"Impressora portátil · Configurar\" (card solto no v2 atual) vira a ação fixa de impressora na barra do topo, igual em todas as telas que imprimem.",
       "Sem impressora, o aviso explica e oferece \"Conectar impressora\"; as ações térmicas ficam visíveis, mas não navegam.",
+      "Falha só na contagem de lotes (bug P2 do v2 atual, que derrubava o app): o contador mostra \"—\", aparece um aviso discreto e o resto da tela continua funcionando.",
     ],
   });
 
@@ -413,7 +415,7 @@
   window.SCREENS_BY_ID = Object.fromEntries(S.map((s) => [s.id, s]));
   window.STATE_LABELS = {
     conteudo: "Conteúdo", carregando: "Carregando", vazio: "Vazio", erro: "Erro", offline: "Sem internet",
-    semImpressora: "Sem impressora", sessaoExpirada: "Sessão expirada", adfs: "Login da empresa (ADFS)", adfsCarregando: "ADFS carregando", adfsErro: "Token ADFS inválido", atualizacao: "Atualização baixada", manual: "Adicionar por endereço", manualErro: "Endereço inválido", erroPremissa: "Erro ao carregar a premissa", atualizando: "Convertendo dados",
+    semImpressora: "Sem impressora", sessaoExpirada: "Sessão expirada", adfs: "Login da empresa (ADFS)", adfsCarregando: "ADFS carregando", adfsErro: "Token ADFS inválido", atualizacao: "Atualização baixada", erroLotes: "Erro ao carregar os lotes", manual: "Adicionar por endereço", manualErro: "Endereço inválido", erroPremissa: "Erro ao carregar a premissa", atualizando: "Convertendo dados",
     todosTipos: "Todos os tipos de campo", tecladoAberto: "Teclado aberto", auditoria: "Fluxo de auditoria", download: "Só download", salvar: "Só salvar", semConfigPagina: "Sem configuração de página",
     buscando: "Buscando", btDesligado: "Bluetooth desligado", semPermissao: "Sem permissão", falha: "Falha ao conectar",
   };
