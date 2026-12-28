@@ -23,16 +23,19 @@
 <script src="../js/gen-layouts.js?v=3"></script>
 <script src="../js/inventory-stubs.js?v=3"></script>
 <script src="../js/v2a-states.js?v=3"></script>
+<script src="../js/sem-captura.js?v=3"></script>
+<script src="../js/novo-wire.js?v=3"></script>
 <script>
 (function () {
   const q = new URLSearchParams(location.search), only = (q.get("ids") || "").split(",").filter(Boolean);
-  const out = { renders: 0, errors: [], brokenLinks: [], banners: [], unclickable: [], dupIds: [], screens: 0 };
+  const out = { renders: 0, errors: [], brokenLinks: [], banners: [], unclickable: [], dupIds: [], semCaptura: [], screens: 0 };
   for (const v of ["v1", "v2a", "novo"]) {
     const L = window.REG[v], ids = new Set(L.map((s) => s.id)), seen = {};
     for (const s of L) {
       seen[s.id] = (seen[s.id] || 0) + 1; if (seen[s.id] === 2) out.dupIds.push(v + ":" + s.id);
       if (only.length && !only.includes(s.id)) continue;
       out.screens++;
+      if (v !== "novo" && !s.ref && !s.semCaptura) out.semCaptura.push(v + ":" + s.id + " (alcançável sem captura e sem motivo registrado)");
       if (s.fromXml || s.stub) out.banners.push(v + ":" + s.id + " (tela ainda gerada do XML)");
       for (const st of s.states || ["conteudo"]) {
         out.renders++;
@@ -50,7 +53,7 @@
       }
     }
   }
-  ["errors", "brokenLinks", "banners", "unclickable"].forEach((k) => (out[k] = [...new Set(out[k])]));
+  ["errors", "brokenLinks", "banners", "unclickable", "semCaptura"].forEach((k) => (out[k] = [...new Set(out[k])]));
   const pre = document.createElement("pre"); pre.id = "out"; pre.textContent = JSON.stringify(out, null, 1); document.body.appendChild(pre);
 })();
 </script></body></html>

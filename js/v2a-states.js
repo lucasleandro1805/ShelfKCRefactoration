@@ -423,6 +423,8 @@
     loteEditar: {}, loteEditarFormato: {}, loteEditarFundo: {} });
   Object.assign(REFS1.etiquetasImprimir = REFS1.etiquetasImprimir || {}, { dialogInconsistencias: "etiquetasImprimirDialogInconsistencias" });
   const ESL1 = V1.find((x) => x.id === "eslAssociar"); if (ESL1) ESL1.ref = R1 + "eslAssociar.jpg";
+  // a captura de "Associar etiqueta eletrônica" mostra a aba PRINCIPAL aberta
+  const ESLP1 = V1.find((x) => x.id === "eslAssociarPrincipal"); if (ESLP1) ESLP1.ref = R1 + "eslAssociar.jpg";
   Object.entries(REFS1).forEach(([id, st]) => {
     const s = V1.find((x) => x.id === id); if (!s) return;
     s.ref = R1 + id + ".jpg";

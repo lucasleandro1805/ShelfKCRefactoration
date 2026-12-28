@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Conferência</title></head><body>
+<!-- Exporta o registro de telas (id, grupo, estados, capturas, inventário) em JSON no elemento pre#out.
+     Uso: tools/dump.html -->
+<script src="../js/mock.js?v=3"></script>
+<script src="../js/ui.js?v=3"></script>
+<script src="../js/screens.js?v=3"></script>
+<script src="../js/screens-v1.js?v=3"></script>
+<script src="../js/screens-novo-cartazes.js?v=3"></script>
+<script src="../js/novo/a.js?v=3"></script>
+<script src="../js/novo/b.js?v=3"></script>
+<script src="../js/novo/c.js?v=3"></script>
+<script src="../js/novo/d.js?v=3"></script>
+<script src="../js/screens-v2a.js?v=3"></script>
+<script src="../js/redraw/_api.js?v=3"></script>
+<script src="../js/redraw/inicio.js?v=3"></script>
+<script src="../js/redraw/cartazes.js?v=3"></script>
+<script src="../js/redraw/etiquetas.js?v=3"></script>
+<script src="../js/redraw/auditoria.js?v=3"></script>
+<script src="../js/redraw/esl.js?v=3"></script>
+<script src="../js/redraw/operacoes.js?v=3"></script>
+<script src="../js/inventory.js?v=3"></script>
+<script src="../js/gen-layouts.js?v=3"></script>
+<script src="../js/inventory-stubs.js?v=3"></script>
+<script src="../js/v2a-states.js?v=3"></script>
+<script src="../js/sem-captura.js?v=3"></script>
+<script src="../js/novo-wire.js?v=3"></script>
+<script>
+const out={};
+for (const v of ["v1","v2a","novo"]) out[v]=window.REG[v].map(s=>({id:s.id,group:s.group,title:s.title,states:s.states||["conteudo"],cls:s.cls||"",alias:s.alias||"",ref:s.ref||"",refs:Object.keys(s.refs||{}),inv:s.inv?{id:s.inv.id,cls:s.inv.cls,reach:s.inv.reach||s.inv.reachable||s.inv.status||"",keys:Object.keys(s.inv)}:null,notes:(s.notes||[]).join(" | ").slice(0,300),stub:!!s.stub,fromXml:!!s.fromXml}));
+const pre=document.createElement("pre");pre.id="out";pre.textContent=JSON.stringify(out);document.body.appendChild(pre);
+</script></body></html>

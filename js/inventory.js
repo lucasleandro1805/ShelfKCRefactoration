@@ -5420,7 +5420,7 @@ window.INVENTORY = {
    "from": [
     "fitaNova"
    ],
-   "reachable": true,
+   "reachable": false,
    "states": [
     {
      "id": "conteudo",
@@ -5429,7 +5429,8 @@ window.INVENTORY = {
      "shows": "cards de dinâmica com linhas de valores (oculta se ocultarCamposNaLista, :83), selecionado em verde (:136); sem snackbar de dado integrado",
      "hides": "dinâmicas de telefonia (:193)"
     }
-   ]
+   ],
+   "note": "aba DINÂMICA comentada em FitasMainActivity.java:261: o fragment não aparece"
   },
   {
    "id": "fitaConfig",
@@ -12196,7 +12197,7 @@ window.INVENTORY = {
    "from": [
     "etiquetasAvulsas"
    ],
-   "reachable": true,
+   "reachable": false,
    "origin": "herdado",
    "states": [
     {
@@ -12262,7 +12263,8 @@ window.INVENTORY = {
      "shows": "Salva a quantidade, setResult(RESULT_OK) e apenas fecha a tela (não relança mais o Dashboard como no v1)",
      "hides": ""
     }
-   ]
+   ],
+   "note": "inalcançável por bug: o botão de excluir do ListProductCard (ListProductCard.kt:40) segura o toque e o setOnItemClickListener de LooseTagsListFragment.kt:132 nunca dispara"
   },
   {
    "id": "etiquetaDinamica",
@@ -15237,7 +15239,7 @@ window.INVENTORY = {
    "from": [
     "fitaNova"
    ],
-   "reachable": true,
+   "reachable": false,
    "origin": "herdado",
    "states": [
     {
@@ -15247,7 +15249,8 @@ window.INVENTORY = {
      "shows": "cards de dinâmica com linhas de valores (oculta se ocultarCamposNaLista, :83), selecionado em verde (:136); sem snackbar de dado integrado",
      "hides": "dinâmicas de telefonia (:193)"
     }
-   ]
+   ],
+   "note": "aba DINÂMICA comentada em FitasMainActivity.java:261: o fragment não aparece"
   },
   {
    "id": "fitaConfig",

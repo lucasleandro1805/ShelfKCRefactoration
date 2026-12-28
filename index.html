@@ -122,6 +122,8 @@
 <script src="js/gen-layouts.js?v=3"></script>
 <script src="js/inventory-stubs.js?v=3"></script>
 <script src="js/v2a-states.js?v=3"></script>
+<script src="js/sem-captura.js?v=3"></script>
+<script src="js/novo-wire.js?v=3"></script>
 <script>
   const REG = window.REG, L = window.STATE_LABELS;
   const VER_NAME = { v1: "v1", v2a: "v2 atual", novo: "v2 novo" };
@@ -189,6 +191,8 @@
     $("refdev").parentElement.hidden = st.cmp !== "1";
     const refImg = (s.refs && s.refs[st.state]) || s.ref;
     $("refscreen").innerHTML = refImg ? `<img src="${refImg}" alt="Captura real">`
+      : s.semCaptura ? `<div class="placeholder"><span class="icon">block</span><strong>Sem captura: ${s.semCaptura.motivo}</strong><div>${s.semCaptura.detalhe}</div><code>${s.semCaptura.origem}</code></div>`
+      : st.ver === "novo" ? `<div class="placeholder"><span class="icon">draw</span><strong>Design novo</strong><div>O v2 novo ainda não existe no app: compare com o v2 atual.</div></div>`
       : `<div class="placeholder"><span class="icon">image_not_supported</span><strong>Sem captura desta tela</strong><div>Para comparar, tire um print no emulador e salve em assets/${st.ver === "v1" ? "v1" : "v2-atual"}/.</div></div>`;
     $("devlabel").textContent = `${VER_NAME[st.ver]} · reprodução navegável`;
     fit(); save();
