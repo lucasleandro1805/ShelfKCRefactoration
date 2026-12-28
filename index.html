@@ -64,6 +64,39 @@
   .inv-var li { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 12px; line-height: 16px; display: flex; flex-direction: column; gap: 2px; }
   .inv-var li.on { border-color: var(--acc2); }
   .inv-var li span { color: var(--mut); }
+  .flags-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: transparent; color: inherit; border-radius: 999px; padding: 6px 12px; font: inherit; cursor: pointer; }
+  .flags-btn.on, .flags-btn[aria-expanded="true"] { background: #2b4a46; border-color: #5fbfb3; }
+  .flags-btn .n { min-width: 18px; padding: 0 6px; border-radius: 999px; font-size: 11px; line-height: 18px; text-align: center; background: #3a4644; }
+  .flags-btn .n.alt { background: #ef8943; color: #2a1300; }
+  @media (min-width: 1100px) { body.flags-open .bar, body.flags-open .body { margin-right: 400px; } body.flags-open .info { display: none; } body.flags-open .body { grid-template-columns: 220px 1fr; } }
+  .flags-panel { position: fixed; top: 0; right: 0; bottom: 0; width: min(400px, 100vw); z-index: 50; background: var(--panel); border-left: 1px solid var(--line); box-shadow: -8px 0 24px rgba(0,0,0,.35); display: flex; flex-direction: column; }
+  .flags-panel[hidden] { display: none; }
+  .flags-panel header { display: flex; align-items: center; gap: 8px; padding: 12px 12px 12px 16px; border-bottom: 1px solid var(--line); }
+  .flags-panel header h3 { margin: 0; font-size: 16px; flex: 1; }
+  .flags-panel header button, .flags-panel .reset { border: 1px solid var(--line); background: transparent; color: inherit; border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+  .flags-panel header .x { border: 0; padding: 4px; }
+  .flags-panel .sub { padding: 8px 16px; font-size: 12px; color: var(--mut); border-bottom: 1px solid var(--line); }
+  .flags-panel .list { overflow: auto; padding: 8px 12px 24px; display: flex; flex-direction: column; gap: 8px; }
+  .flag { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .flag.alt { border-color: #ef8943; background: rgba(239,137,67,.07); }
+  .flag .top { display: flex; align-items: center; gap: 8px; }
+  .flag .name { flex: 1; min-width: 0; }
+  .flag .name b { display: block; font-size: 13px; }
+  .flag .name code { font-size: 11px; color: #9fd8cf; word-break: break-all; }
+  .flag .kind { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--mut); }
+  .flag .eff { font-size: 12px; color: #d7dfdd; margin: 0; padding-left: 16px; }
+  .flag .src { font-size: 11px; color: var(--mut); word-break: break-word; }
+  .flag .src code { color: #cfe; }
+  .flag .altmark { font-size: 11px; color: #ffb68a; }
+  .flag select, .flag input[type=number] { max-width: 100%; background: #0f1514; color: inherit; border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; font: inherit; font-size: 12px; }
+  .switch { position: relative; width: 40px; height: 22px; flex: none; }
+  .switch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .switch span { position: absolute; inset: 0; border-radius: 999px; background: #3a4644; transition: background .15s; pointer-events: none; }
+  .switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #cfd8d6; transition: transform .15s; }
+  .switch input:checked + span { background: #2f8f84; }
+  .switch input:checked + span::after { transform: translateX(18px); background: #fff; }
+  .switch input:focus-visible + span { outline: 2px solid #5fbfb3; outline-offset: 2px; }
+  .flags-panel .empty { padding: 24px 16px; color: var(--mut); font-size: 13px; }
   @media (max-width: 1200px) { .body { grid-template-columns: 220px 1fr; } .info { display: none; } }
   @media (max-width: 760px) { .body { grid-template-columns: 1fr; } .side { display: none; } }
 </style>
@@ -90,6 +123,7 @@
     <div class="grp"><label>Impressora</label>
       <select id="printer"><option value="ok">Pronta</option><option value="warn">Sem papel</option><option value="off">Desconectada</option></select></div>
     <div class="grp"><label>Captura real</label><div class="seg" id="cmp"><button data-c="1">Ao lado</button><button data-c="0">Ocultar</button></div></div>
+    <button class="flags-btn" id="flagsBtn" aria-expanded="false" aria-controls="flagsPanel"><span class="icon">tune</span>Parâmetros e features<span class="n" id="flagsN"></span></button>
     <div class="grp"><label>Zoom</label><select id="zoom"><option value="fit">Ajustar</option><option value="1">100%</option><option value="0.75">75%</option></select></div>
   </div>
   <div class="body">
@@ -101,6 +135,7 @@
     <aside class="info" id="info"></aside>
   </div>
 </div>
+<aside class="flags-panel" id="flagsPanel" hidden aria-label="Parâmetros e features"></aside>
 <div class="toast" id="toast"></div>
 <script src="js/mock.js?v=3"></script>
 <script src="js/ui.js?v=3"></script>
@@ -126,12 +161,14 @@
 <script src="js/sem-captura.js?v=3"></script>
 <script src="js/novo-wire.js?v=3"></script>
 <script src="js/correspondencia.js?v=3"></script>
+<script src="js/flags.js?v=3"></script>
+<script src="js/flags-catalogo.js?v=3"></script>
 <script>
   const REG = window.REG, L = window.STATE_LABELS;
   const VER_NAME = { v1: "v1", v2a: "v2 atual", novo: "v2 novo" };
   // Tela equivalente quando a versão é trocada e o id não existe na outra.
   const EQUIV = { leitorCartaz: "buscaCartaz", cartazFundo: "cartazFormato", imprimirFormato: "loteImprimir", configImpressao: "loteImprimir", loteFormato: "loteImprimir", menu: "atividades", mais: "atividades", bandeira: "perfil", buscarImpressoras: "impressoras", impressoraManual: "impressoras", splash: "login", semInternet: "atividades" };
-  const st = Object.assign({ screen: "login", state: "conteudo", ver: "v1", dev: "360x640", theme: "light", brand: "pricefy", printer: "ok", zoom: "fit", cmp: "1", from: "" },
+  const st = Object.assign({ screen: "login", state: "conteudo", ver: "v1", dev: "360x640", theme: "light", brand: "pricefy", printer: "ok", zoom: "fit", cmp: "1", from: "", flags: "" },
     Object.fromEntries(new URLSearchParams(location.hash.slice(1))));
   const $ = (id) => document.getElementById(id);
   const stack = [];
@@ -139,7 +176,15 @@
   const find = (id, v = st.ver) => (REG[v] || []).find((x) => x.id === id);
   const statesOf = (s) => s.states || ["conteudo"];
 
-  function save() { location.replace("#" + new URLSearchParams(st).toString()); }
+  let savedHash = "";
+  function save() { savedHash = new URLSearchParams(st).toString(); location.replace("#" + savedHash); }
+  // Link colado, Voltar/Avançar do navegador ou hash trocado à mão: a moldura segue a URL (flags inclusive)
+  window.addEventListener("hashchange", () => {
+    const h = location.hash.slice(1);
+    if (h === savedHash) return;
+    Object.assign(st, { state: "", from: "", flags: "" }, Object.fromEntries(new URLSearchParams(h)));
+    render();
+  });
   function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 2400); }
 
   function side() {
@@ -162,6 +207,61 @@
       <div class="dim">Navegue clicando dentro do aparelho, como no app. Os dados são de exemplo (js/mock.js) e iguais nas três versões.</div>`;
   }
 
+  // ---------- Parâmetros e features (js/flags.js) ----------
+  const VER_SRC = { v1: "v1", v2a: "v2", novo: "novo" };
+  const escH = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  function flagsOver() { return FLAGS.parse(st.flags); }
+  function setFlag(code, val) {
+    const o = flagsOver(); o[code] = val;
+    st.flags = FLAGS.stringify(o); render();
+  }
+  function flagsPanel(s) {
+    if (!window.FLAGS) return;
+    const over = flagsOver(), vals = FLAGS.values(over);
+    const codes = FLAGS.codesFor(st.ver, s.id);
+    const altered = Object.keys(over).filter((c) => over[c] !== FLAGS.ITEMS[c].default);
+    const n = $("flagsN");
+    n.textContent = altered.length ? `${altered.length} alterado${altered.length > 1 ? "s" : ""}` : codes.length;
+    n.classList.toggle("alt", altered.length > 0);
+    $("flagsBtn").setAttribute("aria-label", `Parâmetros e features: ${codes.length} afetam esta tela, ${altered.length} alterado(s)`);
+    const P = $("flagsPanel");
+    if (P.hidden) return;
+    const control = (d, v) => {
+      if (d.type === "bool") return `<label class="switch" title="${v ? "Ligado" : "Desligado"}"><input type="checkbox" data-flag="${escH(d.code)}" ${v ? "checked" : ""} aria-label="${escH(d.label)}"><span></span></label>`;
+      if (d.type === "number") return `<input type="number" data-flag="${escH(d.code)}" value="${escH(v)}" aria-label="${escH(d.label)}" style="width:90px">`;
+      return `<select data-flag="${escH(d.code)}" aria-label="${escH(d.label)}">${(d.options || []).map((o) => `<option value="${escH(o.v)}" ${String(o.v) === String(v) ? "selected" : ""}>${escH(o.label)}</option>`).join("")}</select>`;
+    };
+    const fmt = (d, v) => d.type === "bool" ? (v ? "ligado" : "desligado") : ((d.options || []).find((o) => String(o.v) === String(v)) || { label: v }).label;
+    const items = codes.map((c) => {
+      const d = FLAGS.ITEMS[c], v = vals[c], alt = v !== d.default;
+      const effs = FLAGS.effectsOf(st.ver, s.id).filter((e) => (e.codes || [e.code]).includes(c) && e.desc).map((e) => `<li>${escH(e.desc)}</li>`).join("");
+      const src = !d.origem ? "" : st.ver === "novo" ? [d.origem.v1 && "v1: " + d.origem.v1, d.origem.v2 && "v2: " + d.origem.v2].filter(Boolean).join(" · ") : (d.origem[VER_SRC[st.ver]] || "");
+      return `<div class="flag ${alt ? "alt" : ""}">
+        <div class="top"><div class="name"><span class="kind">${d.kind === "param" ? "Parâmetro" : d.kind === "local" ? "Configuração local" : d.kind === "premissa" ? "Premissa da loja" : "Feature"}</span><b>${escH(d.label)}</b><code>${escH(c)}</code></div>${control(d, v)}</div>
+        ${effs ? `<ul class="eff">${effs}</ul>` : ""}
+        ${alt ? `<div class="altmark">Alterado · padrão: ${escH(fmt(d, d.default))} <button class="reset" data-reset="${escH(c)}">Voltar</button></div>` : ""}
+        ${src ? `<div class="src">Código: <code>${escH(src)}</code></div>` : ""}
+        ${st.ver === "novo" && d.novo ? `<div class="src">No v2 novo: ${escH(d.novo)}</div>` : ""}
+      </div>`;
+    }).join("");
+    P.innerHTML = `<header><h3>Parâmetros e features</h3><button id="flagsReset" ${altered.length ? "" : "disabled"}>Voltar ao padrão</button><button class="x" id="flagsClose" aria-label="Fechar"><span class="icon">close</span></button></header>
+      <div class="sub">${escH(s.title)} · ${VER_NAME[st.ver]}. Os valores valem para todas as telas, como a configuração da loja e do usuário.${altered.length ? ` ${altered.length} alterado(s) no total.` : ""}</div>
+      ${codes.length ? `<div class="list">${items}</div>` : `<div class="empty">Nenhum parâmetro ou feature muda esta tela${altered.length ? ". Os valores alterados continuam valendo nas outras telas" : ""}.</div>`}`;
+  }
+  function flagsShow(open) { const P = $("flagsPanel"); P.hidden = !open; $("flagsBtn").setAttribute("aria-expanded", String(open)); document.body.classList.toggle("flags-open", open); }
+  $("flagsBtn").onclick = () => { flagsShow($("flagsPanel").hidden); render(); };
+  $("flagsPanel").addEventListener("click", (e) => {
+    if (e.target.closest("#flagsClose")) { flagsShow(false); return fit(); }
+    if (e.target.closest("#flagsReset")) { st.flags = ""; return render(); }
+    const r = e.target.closest("[data-reset]"); if (r) setFlag(r.dataset.reset, FLAGS.ITEMS[r.dataset.reset].default);
+  });
+  $("flagsPanel").addEventListener("change", (e) => {
+    const el = e.target.closest("[data-flag]"); if (!el) return;
+    const d = FLAGS.ITEMS[el.dataset.flag];
+    setFlag(d.code, d.type === "bool" ? el.checked : d.type === "number" ? Number(el.value) : el.value);
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("flagsPanel").hidden) { flagsShow(false); fit(); $("flagsBtn").focus(); } });
+
   function fit() {
     const [w, h] = st.dev.split("x").map(Number);
     const stage = $("stage"), refOn = !$("refdev").parentElement.hidden;
@@ -179,12 +279,15 @@
     document.querySelectorAll("#theme button").forEach((b) => b.classList.toggle("on", b.dataset.t === st.theme));
     document.querySelectorAll("#brand button").forEach((b) => b.classList.toggle("on", b.dataset.b === st.brand));
     document.querySelectorAll("#cmp button").forEach((b) => b.classList.toggle("on", b.dataset.c === st.cmp));
-    $("state").innerHTML = statesOf(s).map((k) => `<option value="${k}" ${k === st.state ? "selected" : ""}>${L[k] || k}</option>`).join("");
+    // o estado que um parâmetro ou feature impõe (js/flags.js) aparece selecionado e marcado
+    const eff = window.FLAGS && FLAGS.stateFor(st.ver, s.id, FLAGS.values(FLAGS.parse(st.flags)), st.state, statesOf(s)[0]);
+    const shown = eff && statesOf(s).includes(eff) ? eff : st.state;
+    $("state").innerHTML = statesOf(s).map((k) => `<option value="${k}" ${k === shown ? "selected" : ""}>${L[k] || k}${k === shown && shown !== st.state ? " (pelos parâmetros)" : ""}</option>`).join("");
     $("state").disabled = statesOf(s).length < 2;
     $("theme").style.opacity = st.ver === "novo" ? 1 : .4;
     $("dev").value = st.dev; $("printer").value = st.printer; $("zoom").value = st.zoom;
-    side(); info(s);
-    const hash = new URLSearchParams({ ver: st.ver, screen: s.id, state: st.state, theme: st.ver === "novo" ? st.theme : "light", brand: st.brand, printer: st.printer, from: st.from }).toString();
+    side(); info(s); flagsPanel(s);
+    const hash = new URLSearchParams({ ver: st.ver, screen: s.id, state: st.state, theme: st.ver === "novo" ? st.theme : "light", brand: st.brand, printer: st.printer, from: st.from, flags: st.flags }).toString();
     let f = $("screen").querySelector("iframe");
     if (!f) { f = document.createElement("iframe"); f.title = "App"; $("screen").appendChild(f); f.src = "app.html?t=" + Date.now() + "#" + hash; }
     else f.contentWindow.location.hash = hash;
@@ -214,13 +317,15 @@
   }
 
   const ROOTS = ["atividades", "cartazes", "etiquetas", "esl", "mais", "menu"];
-  function go(id, fallback) {
+  function go(id, fallback, state) {
     if (id === "back") { id = stack.pop() || (fallback && find(fallback) ? fallback : "atividades"); st.from = ""; }
     else if (id === st.screen) return;
     else if (ROOTS.includes(id) && st.ver !== "v1" && find(id)) { stack.length = 0; st.from = ""; }
     else if (!find(id)) return toast("Esta tela ainda não existe nesta versão do protótipo.");
     else { if (!["menu", "mais", "loja"].includes(st.screen)) stack.push(st.screen); st.from = (id === "menu" || id === "mais" || id === "loja") ? (st.screen === "menu" || st.screen === "mais" ? st.from : st.screen) : ""; }
-    st.screen = id; st.state = "conteudo"; render();
+    st.screen = id; st.state = "conteudo";
+    const ns = find(id); if (state && ns && statesOf(ns).includes(state)) st.state = state; // data-go-state: abre a tela já num estado (ex.: aba Concluídas)
+    render();
   }
 
   $("ver").onclick = (e) => { const b = e.target.closest("button"); if (b) { st.ver = b.dataset.v; stack.length = 0; st.from = ""; render(); } };
@@ -233,7 +338,7 @@
   $("zoom").onchange = (e) => { st.zoom = e.target.value; render(); };
   $("side").onclick = (e) => { const b = e.target.closest("button[data-s]"); if (b) { stack.push(st.screen); st.screen = b.dataset.s; st.state = "conteudo"; st.from = ""; render(); } };
   $("info").onclick = (e) => { const o = e.target.closest("button[data-open]"); if (o) return go(o.dataset.open); const b = e.target.closest("button[data-st]"); if (b) { st.state = b.dataset.st; render(); } };
-  window.addEventListener("message", (e) => { if (e.data?.type === "go") go(e.data.screen, e.data.fallback); if (e.data?.type === "toast") toast(e.data.text); if (e.data?.type === "theme") { st.theme = e.data.theme; render(); } if (e.data?.type === "state") { const s = find(st.screen); if (s && statesOf(s).includes(e.data.state)) { st.state = e.data.state; render(); } } });
+  window.addEventListener("message", (e) => { if (e.data?.type === "go") go(e.data.screen, e.data.fallback, e.data.state); if (e.data?.type === "toast") toast(e.data.text); if (e.data?.type === "theme") { st.theme = e.data.theme; render(); } if (e.data?.type === "state") { const s = find(st.screen); if (s && statesOf(s).includes(e.data.state)) { st.state = e.data.state; render(); } } });
   window.addEventListener("resize", fit);
   render();
 </script>

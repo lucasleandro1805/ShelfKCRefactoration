@@ -165,11 +165,11 @@
       ];
       const list = `<div class="list">${items.map(([t, d, when, st, stl, icon, tone, go]) =>
         listItem({ tile: icon, tone, t1: t, t2: d, t3: `<span class="row" style="gap:8px;margin-top:4px"><span class="status ${st}">${stl}</span>${when}</span>`, go: go || "" })).join("")}</div>`;
-      const body = `<div class="tabs"><button class="tab on">Pendentes <span class="count">3</span></button><button class="tab">Concluídas</button></div>
-        <div class="content">
+      // Sem abas aqui: a tela inicial é um resumo. Os dois cards abrem a lista completa já na aba certa.
+      const body = `<div class="content">
           <div class="grid-2 wide-4">
-            ${metricCard({ value: 3, label: "Pendentes", desc: "Para hoje e amanhã", icon: "pending_actions", tone: "secondary", go: "atividadesLista" })}
-            ${metricCard({ value: 14, label: "Concluídas", desc: "Nos últimos 7 dias", icon: "task_alt", tone: "", go: "atividadesLista" })}
+            ${metricCard({ value: 4, label: "Pendentes", desc: "Nos últimos 5 dias", icon: "pending_actions", tone: "secondary", go: "atividadesLista" })}
+            ${metricCard({ value: 2, label: "Concluídas", desc: "Nos últimos 5 dias", icon: "task_alt", tone: "", go: "atividadesLista", goState: "concluidas" })}
           </div>
           ${sectionHead("Para fazer", "Ordenadas por prazo")}
           ${list}
@@ -179,12 +179,14 @@
         nav: "atividades",
         body: byState(ctx, body, {
           offlineCached: true,
-          empty: `<div class="tabs"><button class="tab on">Pendentes</button><button class="tab">Concluídas</button></div>` +
-            emptyState({ icon: "task_alt", title: "Tudo em dia", text: "Você não tem atividades pendentes. Quando a central enviar uma nova tarefa, ela aparece aqui." }),
+          empty: emptyState({ icon: "task_alt", title: "Tudo em dia", text: "Você não tem atividades pendentes. Quando a central enviar uma nova tarefa, ela aparece aqui." }),
         }),
       });
     },
-    notes: ["Sem internet com dados já carregados: mostra a lista salva com a faixa de aviso no topo, em vez de trocar a tela inteira."],
+    notes: [
+      "Sem internet com dados já carregados: mostra a lista salva com a faixa de aviso no topo, em vez de trocar a tela inteira.",
+      "Sem abas Pendentes/Concluídas na tela inicial: elas repetiam os dois cards e não filtravam nada. O card Pendentes abre a lista completa na aba Pendentes, e o card Concluídas abre na aba Concluídas.",
+    ],
   });
 
   add({

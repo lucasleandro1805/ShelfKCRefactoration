@@ -13,7 +13,7 @@
 
   // Destinos principais (barra inferior em compacto, rail em médio/expandido)
   const NAV = [
-    { id: "atividades", label: "Atividades", icon: "task_alt", badge: 3 },
+    { id: "atividades", label: "Atividades", icon: "task_alt", badge: 4 },
     { id: "cartazes", label: "Cartazes", icon: "request_quote" },
     { id: "etiquetas", label: "Etiquetas", icon: "sell" },
     { id: "esl", label: "ESL", full: "Etiquetas eletrônicas", icon: "tablet_android" },
@@ -161,7 +161,7 @@
     return `<div class="section-head"><div class="h"><div class="h1">${t1}</div>${t2 ? `<div class="h2">${t2}</div>` : ""}</div>${action || ""}</div>`;
   }
   function metricCard(o) {
-    return `<button class="card metric" data-go="${o.go || ""}">
+    return `<button class="card metric" data-go="${o.go || ""}"${o.goState ? ` data-go-state="${o.goState}"` : ""}>
       <div class="value">${o.value}</div><div class="tile ${o.tone || "tertiary"}">${ic(o.icon)}</div>
       <div class="label">${o.label}</div><div class="desc">${o.desc}</div></button>`;
   }

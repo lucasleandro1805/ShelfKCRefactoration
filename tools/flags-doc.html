@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Parâmetros e features</title></head><body>
+<!-- Gera docs/parametros-e-features.md a partir de js/flags.js e js/flags-catalogo.js. Uso: tools/flags-doc.sh -->
+<script src="../js/mock.js?v=3"></script>
+<script src="../js/ui.js?v=3"></script>
+<script src="../js/screens.js?v=3"></script>
+<script src="../js/screens-v1.js?v=3"></script>
+<script src="../js/screens-novo-cartazes.js?v=3"></script>
+<script src="../js/novo/a.js?v=3"></script>
+<script src="../js/novo/b.js?v=3"></script>
+<script src="../js/novo/c.js?v=3"></script>
+<script src="../js/novo/d.js?v=3"></script>
+<script src="../js/screens-v2a.js?v=3"></script>
+<script src="../js/redraw/_api.js?v=3"></script>
+<script src="../js/redraw/inicio.js?v=3"></script>
+<script src="../js/redraw/cartazes.js?v=3"></script>
+<script src="../js/redraw/etiquetas.js?v=3"></script>
+<script src="../js/redraw/auditoria.js?v=3"></script>
+<script src="../js/redraw/esl.js?v=3"></script>
+<script src="../js/redraw/operacoes.js?v=3"></script>
+<script src="../js/inventory.js?v=3"></script>
+<script src="../js/gen-layouts.js?v=3"></script>
+<script src="../js/inventory-stubs.js?v=3"></script>
+<script src="../js/v2a-states.js?v=3"></script>
+<script src="../js/sem-captura.js?v=3"></script>
+<script src="../js/novo-wire.js?v=3"></script>
+<script src="../js/correspondencia.js?v=3"></script>
+<script src="../js/flags.js?v=3"></script>
+<script src="../js/flags-catalogo.js?v=3"></script>
+<pre id="out"></pre>
+<script>
+(function () {
+  const F = window.FLAGS, VERS = [["v1", "v1"], ["v2a", "v2 atual"], ["novo", "v2 novo"]];
+  const KIND = { feature: "Feature", param: "Parâmetro", premissa: "Premissa da loja", local: "Configuração local" };
+  const title = (v, id) => ((window.REG[v] || []).find((s) => s.id === id) || {}).title || id;
+  const valTxt = (d, x) => d.type === "bool" ? (x ? "ligado" : "desligado") : ((d.options || []).find((o) => o.v === x) || { label: String(x) }).label;
+  const telas = (v, c) => Object.keys(F.SCREENS[v] || {}).filter((id) => F.codesFor(v, id).includes(c));
+  const L = [];
+  const codes = Object.keys(F.ITEMS);
+  const cnt = {}; VERS.forEach(([v]) => (cnt[v] = Object.keys(F.SCREENS[v] || {}).length));
+  L.push("# Parâmetros e features que mudam telas", "",
+    "Gerado por `tools/flags-doc.sh` a partir de `js/flags.js` e `js/flags-catalogo.js`. Não editar à mão.", "",
+    "Caminhos de código relativos a `app/src` do v1 e do v2. No protótipo, o painel **Parâmetros e features** da moldura lista só o que afeta a tela aberta e guarda a configuração na URL (`flags=`).", "",
+    `- Itens que mudam telas: **${codes.length}** (${Object.entries(KIND).map(([k, n]) => `${codes.filter((c) => (F.ITEMS[c].kind || "feature") === k).length} ${n.toLowerCase()}`).join(", ")})`,
+    `- Telas afetadas: ${VERS.map(([v, n]) => `${n} **${cnt[v]}**`).join(" · ")}`,
+    `- Itens lidos pelo app sem efeito em tela: **${(window.FLAGS_SEM_EFEITO || []).length}** (no fim)`, "",
+    "| Item | Tipo | Padrão no protótipo | Ausente no app | v1 | v2 atual | v2 novo |", "|---|---|---|---|---|---|---|");
+  codes.forEach((c) => { const d = F.ITEMS[c]; L.push(`| \`${c}\` | ${KIND[d.kind || "feature"]} | ${valTxt(d, d.default)} | ${d.ausente || "—"} | ${VERS.map(([v]) => telas(v, c).length || "—").join(" | ")} |`); });
+  codes.forEach((c) => {
+    const d = F.ITEMS[c];
+    L.push("", `## ${d.label} — \`${c}\``, "", `- **Tipo:** ${KIND[d.kind || "feature"]}, ${d.type === "bool" ? "liga/desliga" : d.type === "number" ? "número" : "lista de opções: " + d.options.map((o) => `\`${o.v || "(vazio)"}\` ${o.label}`).join("; ")}`,
+      `- **Padrão no protótipo:** ${valTxt(d, d.default)} · **ausente no app:** ${d.ausente || "—"}`,
+      `- **Existe em:** ${(d.versoes || []).map((v) => VERS.find((x) => x[0] === v)[1]).join(", ")}`,
+      `- **Código v1:** ${d.origem && d.origem.v1 ? "`" + d.origem.v1 + "`" : "não existe"}`,
+      `- **Código v2:** ${d.origem && d.origem.v2 ? "`" + d.origem.v2 + "`" : "não existe"}`);
+    if (d.novo) L.push(`- **No v2 novo:** ${d.novo}`);
+    VERS.forEach(([v, n]) => {
+      const ids = telas(v, c); if (!ids.length) return;
+      L.push("", `**${n}**`, "");
+      ids.forEach((id) => F.effectsOf(v, id).filter((e) => (e.codes || [e.code]).includes(c) && e.desc).forEach((e) =>
+        L.push(`- ${title(v, id)} (\`${id}\`): ${e.desc}${e.state ? ` → estado \`${e.state}\`` : ""}`)));
+    });
+  });
+  L.push("", "## Sem efeito visual", "", "Lidos pelo app, mas não mudam nenhuma tela; por isso não aparecem no editor.", "", "| Item | Tipo | Por que não muda a tela | v1 | v2 |", "|---|---|---|---|---|");
+  (window.FLAGS_SEM_EFEITO || []).forEach((x) => L.push(`| \`${x.code}\` | ${KIND[x.kind]} | ${x.motivo} | \`${x.origem.v1}\` | \`${x.origem.v2}\` |`));
+  document.getElementById("out").textContent = L.join("\n") + "\n";
+})();
+</script>
+</body></html>

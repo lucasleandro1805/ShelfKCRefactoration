@@ -203,7 +203,8 @@
     cls: "Substitui UserActivitiesListFragment (v2 atual) e as listas de pendências do Dashboard (v1)",
     render: (ctx) => {
       const done = ["concluidas", "vazioConcluidas"].includes(ctx.state);
-      const tabs = `<div class="tabs"><button class="tab ${done ? "" : "on"}">Pendentes <span class="count">4</span></button><button class="tab ${done ? "on" : ""}">Concluídas <span class="count">2</span></button></div>`;
+      // As abas filtram a lista: Pendentes (estado conteudo) e Concluídas (estado concluidas)
+      const tabs = `<div class="tabs" role="tablist"><button class="tab ${done ? "" : "on"}" role="tab" aria-selected="${!done}" data-state="conteudo">Pendentes <span class="count">4</span></button><button class="tab ${done ? "on" : ""}" role="tab" aria-selected="${done}" data-state="concluidas">Concluídas <span class="count">2</span></button></div>`;
       const days = done ? ACTS.done : ACTS.pend;
       const body = `<div class="content"><div class="t-body-s muted">Últimos 5 dias · ${ctx.store}</div>
         ${days.map(([d, items]) => `<div class="c-day">${d}</div><div class="grid-auto" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">${items.map(actCard).join("")}</div>`).join("")}</div>`;

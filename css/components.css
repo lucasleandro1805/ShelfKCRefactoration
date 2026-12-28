@@ -824,3 +824,6 @@ button.list-item:hover { background: color-mix(in srgb, var(--on-surface) 4%, tr
 .dlg-n p { margin: 0; font: var(--body-m); color: var(--on-surface-variant); }
 .dlg-n .field { margin-top: var(--sp-4); }
 .dlg-n .btn { margin-top: var(--sp-4); border-radius: var(--r-full); }
+
+/* Selo de comportamento ligado a um parâmetro ou feature (js/flags.js) */
+.flag-tag { display: inline-flex; align-items: center; margin-left: 6px; padding: 1px 6px; border-radius: 999px; font: 500 10px/14px var(--font, sans-serif); background: #FFE3CF; color: #351000; vertical-align: middle; white-space: nowrap; }

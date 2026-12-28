@@ -16,6 +16,7 @@
 - `js/gen-layouts.js`: **gerado** por `python3 tools/gen_layouts.py` a partir dos layouts XML do v1 e do v2. Não editar à mão; rode o gerador de novo.
 - `js/inventory.js`: inventário de telas e estados do app real. `js/inventory-stubs.js` junta o inventário ao registro de telas.
 - `js/screens.js`, `js/screens-novo-cartazes.js`, `js/novo/*.js`: telas do v2 novo.
+- `js/flags.js` (motor) e `js/flags-catalogo.js` (catálogo): parâmetros e features que mudam telas, com origem arquivo:linha no v1 e no v2. O painel "Parâmetros e features" da moldura edita os valores (`flags=` na URL). Item novo ou tela nova afetada: registrar no catálogo, rodar `tools/check.sh` (campos `flags*` zerados) e `tools/flags-doc.sh` (gera `docs/parametros-e-features.md`).
 
 ## Padrões do v2 novo
 - Voltar segue o histórico; as abas da barra inferior são destinos raiz.

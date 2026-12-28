@@ -57,6 +57,8 @@
 <script src="js/v2a-states.js?v=3"></script>
 <script src="js/sem-captura.js?v=3"></script>
 <script src="js/novo-wire.js?v=3"></script>
+<script src="js/flags.js?v=3"></script>
+<script src="js/flags-catalogo.js?v=3"></script>
 <script src="js/interactions.js?v=3"></script>
 <script>
   // Lê o estado pela URL (#screen=..&state=..&theme=..&brand=..&printer=..) e desenha a tela.
@@ -70,6 +72,7 @@
       printer: p.get("printer") || "ok",
       ver: p.get("ver") || "novo",
       from: p.get("from") || undefined,
+      flags: p.get("flags") || "",
     };
   }
   let CURRENT = null;
@@ -82,8 +85,14 @@
       ...q,
       brandName: q.brand === "shelf" ? "Shelf" : "Pricefy",
       store: "02 · Doutor Silvio de Campos",
+      // Parâmetros e features (js/flags.js): padrão + o que foi alterado no editor da moldura
+      flags: window.FLAGS ? FLAGS.values(FLAGS.parse(q.flags)) : {},
     };
     if (s.states && !s.states.includes(ctx.state)) ctx.state = s.states[0];
+    if (window.FLAGS) {
+      const fs = FLAGS.stateFor(q.ver, s.id, ctx.flags, ctx.state, (s.states || ["conteudo"])[0]);
+      if (fs && (!s.states || s.states.includes(fs))) ctx.state = fs;
+    }
     CURRENT = { screen: s, ctx };
     const implemented = !s.implStates || s.implStates.includes(ctx.state);
     document.getElementById("root").innerHTML = s.render(implemented ? ctx : { ...ctx, state: s.implStates[0] });
@@ -93,6 +102,7 @@
       ops.hide.forEach((id) => root.querySelectorAll(`[data-id="${id}"]`).forEach((n) => (n.style.display = "none")));
       ops.show.forEach((id) => root.querySelectorAll(`[data-id="${id}"]`).forEach((n) => { n.style.display = n.classList.contains("gx-box") ? "flex" : ""; n.style.visibility = "visible"; let p = n.parentElement; while (p && p.id !== "root") { if (p.style.display === "none") p.style.display = ""; p = p.parentElement; } }));
     }
+    if (window.FLAGS) window.FLAG_HITS = FLAGS.apply(document.getElementById("root"), q.ver, s.id, ctx.flags);
     if (!implemented && s.inv) {
       const v = (s.inv.states || []).find((x) => x.id === ctx.state) || {};
       const esc = (t) => String(t || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -126,7 +136,7 @@
       parent !== window && parent.postMessage({ type: "toast", text: "Esta tela ainda vai ser desenhada nas próximas etapas." }, "*");
       return;
     }
-    if (parent !== window) parent.postMessage({ type: "go", screen: go, fallback: el.dataset.fallback || "" }, "*");
+    if (parent !== window) parent.postMessage({ type: "go", screen: go, fallback: el.dataset.fallback || "", state: el.dataset.goState || "" }, "*");
     else { const p = new URLSearchParams(location.hash.slice(1)); p.set("screen", go); p.set("state", "conteudo"); location.hash = p.toString(); }
   });
   window.addEventListener("hashchange", render);

@@ -26,10 +26,12 @@
 <script src="../js/sem-captura.js?v=3"></script>
 <script src="../js/novo-wire.js?v=3"></script>
 <script src="../js/correspondencia.js?v=3"></script>
+<script src="../js/flags.js?v=3"></script>
+<script src="../js/flags-catalogo.js?v=3"></script>
 <script>
 (function () {
   const q = new URLSearchParams(location.search), only = (q.get("ids") || "").split(",").filter(Boolean);
-  const out = { renders: 0, errors: [], brokenLinks: [], banners: [], unclickable: [], dupIds: [], semCaptura: [], corresp: [], screens: 0 };
+  const out = { renders: 0, errors: [], brokenLinks: [], banners: [], unclickable: [], dupIds: [], semCaptura: [], corresp: [], flagsOrigem: [], flagsRender: [], flagsSemEfeito: [], flagsTelas: [], flagsCombos: 0, screens: 0 };
   for (const v of ["v1", "v2a", "novo"]) {
     const L = window.REG[v], ids = new Set(L.map((s) => s.id)), seen = {};
     for (const s of L) {
@@ -41,7 +43,7 @@
       for (const st of s.states || ["conteudo"]) {
         out.renders++;
         let h = "";
-        try { h = s.render({ state: st, ver: v, brandName: "Pricefy", printer: "ok", theme: "light", brand: "pricefy", store: "02 · Doutor Silvio de Campos" }); }
+        try { h = s.render({ state: st, ver: v, brandName: "Pricefy", printer: "ok", theme: "light", brand: "pricefy", store: "02 · Doutor Silvio de Campos", flags: window.FLAGS ? FLAGS.values({}) : {} }); }
         catch (e) { out.errors.push(v + ":" + s.id + ":" + st + " → " + e.message); continue; }
         if (typeof h !== "string") { out.errors.push(v + ":" + s.id + ":" + st + " → render não devolveu texto"); continue; }
         if (s.implStates && !s.implStates.includes(st) && !(s.gen && s.gen.states && s.gen.states[st])) out.banners.push(v + ":" + s.id + ":" + st);
@@ -64,7 +66,68 @@
       if (r.tipo === "sem destino" || !n || !(n.states || ["conteudo"]).includes(r.estado)) out.corresp.push("v2a:" + s.id + ":" + st + " → " + (r.tela || "?") + ":" + (r.estado || "?") + (r.tipo === "sem destino" ? " (" + r.nota + ")" : " (destino inexistente)"));
     }
   }
-  ["errors", "brokenLinks", "banners", "unclickable", "semCaptura", "corresp"].forEach((k) => (out[k] = [...new Set(out[k])]));
+  // parâmetros e features (js/flags.js)
+  if (window.FLAGS) {
+    const F = window.FLAGS, LINE = /[\w/.-]+\.(java|kt|xml|js):\d+/;
+    for (const d of Object.values(F.ITEMS)) {
+      const o = d.origem || {};
+      if (!LINE.test(o.v1 || "") && !LINE.test(o.v2 || "")) out.flagsOrigem.push(d.code + " (sem arquivo:linha)");
+      if (d.versoes && d.versoes.includes("v1") && !LINE.test(o.v1 || "")) out.flagsOrigem.push(d.code + " (falta a origem no v1)");
+      if (d.versoes && d.versoes.includes("v2a") && !LINE.test(o.v2 || "")) out.flagsOrigem.push(d.code + " (falta a origem no v2)");
+    }
+    const draw = (v, s, flags) => {
+      const ctx = { state: (s.states || ["conteudo"])[0], ver: v, brandName: "Pricefy", printer: "ok", theme: "light", brand: "pricefy", store: "02 · Doutor Silvio de Campos", flags };
+      const fs = F.stateFor(v, s.id, flags, ctx.state, ctx.state);
+      if (fs && (!s.states || s.states.includes(fs))) ctx.state = fs;
+      // igual ao app.html: estado não desenhado usa o primeiro desenhado + ops do gerador + aviso do inventário
+      const impl = !s.implStates || s.implStates.includes(ctx.state);
+      const box = document.createElement("div"); box.innerHTML = s.render(impl ? ctx : Object.assign({}, ctx, { state: s.implStates[0] }));
+      const ops = s.gen && s.gen.states && s.gen.states[ctx.state];
+      if (ops) { ops.hide.forEach((i) => box.querySelectorAll(`[data-id="${i}"]`).forEach((n) => (n.style.display = "none"))); ops.show.forEach((i) => box.querySelectorAll(`[data-id="${i}"]`).forEach((n) => (n.style.display = ""))); }
+      if (!impl && s.inv) box.insertAdjacentHTML("beforeend", `<div class="inv-banner">${ctx.state}</div>`);
+      document.body.appendChild(box); F.apply(box, v, s.id, flags); const html = box.innerHTML; box.remove();
+      return html;
+    };
+    for (const v of ["v1", "v2a", "novo"]) for (const id of Object.keys(F.SCREENS[v])) {
+      if (only.length && !only.includes(id)) continue;
+      const s = window.REG[v].find((x) => x.id === id);
+      if (!s) { out.flagsTelas.push(v + ":" + id + " (tela não existe)"); continue; }
+      const codes = F.codesFor(v, id);
+      F.effectsOf(v, id).forEach((e) => { if (!F.ITEMS[e.code]) out.flagsTelas.push(v + ":" + id + " → " + e.code + " (fora do catálogo)"); });
+      if (!codes.length) { out.flagsTelas.push(v + ":" + id + " (sem item no editor)"); continue; }
+      let base;
+      try { base = draw(v, s, F.values({})); } catch (e) { out.flagsRender.push(v + ":" + id + " (padrão) → " + e.message); continue; }
+      // cada valor diferente do padrão muda a tela de forma visível: sozinho ou junto com os outros itens do mesmo efeito
+      // (ex.: "Avulsas" só some quando as duas features que a mostram estão desligadas)
+      for (const c of codes) {
+        const d = F.ITEMS[c];
+        const alts = d.type === "bool" ? [!d.default] : d.type === "number" ? (d.samples || []) : (d.options || []).map((o) => o.v).filter((x) => x !== d.default);
+        const ctxs = [{}];
+        // efeitos que dependem de vários itens: todas as combinações dos outros itens do mesmo efeito
+        F.effectsOf(v, id).filter((e) => (e.codes || []).length > 1 && e.codes.includes(c)).forEach((e) => {
+          const others = e.codes.filter((o) => o !== c && F.ITEMS[o] && F.ITEMS[o].type === "bool");
+          for (let m = 0; m < (1 << others.length); m++) { const o = {}; others.forEach((x, i) => (o[x] = !!(m & (1 << i)))); ctxs.push(o); }
+        });
+        for (const a of alts) {
+          let changed = false;
+          for (const extra of ctxs) {
+            let h0, h1;
+            try { h0 = Object.keys(extra).length ? draw(v, s, F.values(extra)) : base; h1 = draw(v, s, F.values(Object.assign({}, extra, { [c]: a }))); out.flagsCombos++; }
+            catch (e) { out.flagsRender.push(v + ":" + id + " " + c + "=" + a + " " + JSON.stringify(extra) + " → " + e.message); changed = true; break; }
+            if (h0 !== h1) { changed = true; break; }
+          }
+          if (!changed) out.flagsSemEfeito.push(v + ":" + id + " " + c + "=" + a);
+        }
+      }
+      // todas as combinações liga/desliga das features booleanas da tela (até 2^10)
+      const bools = codes.filter((c) => F.ITEMS[c].type === "bool").slice(0, 10);
+      for (let m = 0; m < (1 << bools.length); m++) {
+        const o = {}; bools.forEach((c, i) => (o[c] = !!(m & (1 << i))));
+        try { draw(v, s, F.values(o)); out.flagsCombos++; } catch (e) { out.flagsRender.push(v + ":" + id + " " + JSON.stringify(o) + " → " + e.message); }
+      }
+    }
+  }
+  ["errors", "brokenLinks", "banners", "unclickable", "semCaptura", "corresp", "flagsOrigem", "flagsRender", "flagsSemEfeito", "flagsTelas"].forEach((k) => (out[k] = [...new Set(out[k])]));
   const pre = document.createElement("pre"); pre.id = "out"; pre.textContent = JSON.stringify(out, null, 1); document.body.appendChild(pre);
 })();
 </script></body></html>
