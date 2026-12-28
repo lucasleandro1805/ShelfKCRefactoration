@@ -225,13 +225,14 @@
       return;
     }
     // ícones conhecidos
-    if (ICONS[icon] && !t) return void toast(ICONS[icon]);
+    if (ICONS[icon] && !t) return void toast(el.dataset.toast || ICONS[icon]);
     if (ICONS[(el.textContent || "").trim()]) return void toast(ICONS[el.textContent.trim()]);
     // cartões e linhas de lista sem destino: seleção
     if (/relatorio em pdf/.test(t)) return void toast(ACTIONS.find(([re]) => re.test("ver relatorio em pdf"))[1](cur, el));
-    if (el.matches(".gx-item, .gx-comp, .row1, .mc, .r, .card")) return void toast(text ? text.slice(0, 40) + " · selecionado" : "Selecionado");
-    // qualquer outro botão
-    if (text || icon) toast((text || ICONS[icon] || icon).slice(0, 50) + ": feito");
+    const declared = el.closest("[data-toast]")?.dataset.toast;
+    if (el.matches(".gx-item, .gx-comp, .row1, .mc, .r, .card")) return void toast(declared || (text ? text.slice(0, 40) + " · selecionado" : "Selecionado"));
+    // qualquer outro botão: a mensagem declarada no HTML (data-toast) tem prioridade
+    if (declared || text || icon) toast(declared || (text || ICONS[icon] || icon).slice(0, 50) + ": feito");
   };
 })();
 
