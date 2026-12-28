@@ -49,7 +49,7 @@
       actions.push(`<button class="icon-btn" ${a.go ? `data-go="${a.go}"` : ""} aria-label="${a.label}">${ic(a.icon)}</button>`)
     );
     if (o.kind === "home") {
-      actions.push(`<button class="icon-btn" data-go="perfil" aria-label="Perfil"><span class="avatar">LL</span></button>`);
+      actions.push(`<button class="icon-btn" data-go="perfil" aria-label="Perfil"><span class="avatar">MS</span></button>`);
       return `<header class="top-app-bar">
         <div class="titles">
           <div class="title">${o.title}</div>

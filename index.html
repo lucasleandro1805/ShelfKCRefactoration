@@ -46,6 +46,7 @@
   .screen img { width: 100%; height: 100%; object-fit: contain; background: #111; display: block; }
   .placeholder { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; padding: 24px; background: #f3f5f4; color: #3e4846; }
   .placeholder .icon { font-size: 40px; color: #8a9794; }
+  #devlabel .corresp { color: inherit; text-decoration: underline dotted; }
   .placeholder code { background: #e2e8e6; padding: 2px 6px; border-radius: 4px; font-size: 12px; word-break: break-word; }
   .info { border-left: 1px solid var(--line); overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
   .info h3 { margin: 0; font-size: 18px; }
@@ -124,6 +125,7 @@
 <script src="js/v2a-states.js?v=3"></script>
 <script src="js/sem-captura.js?v=3"></script>
 <script src="js/novo-wire.js?v=3"></script>
+<script src="js/correspondencia.js?v=3"></script>
 <script>
   const REG = window.REG, L = window.STATE_LABELS;
   const VER_NAME = { v1: "v1", v2a: "v2 atual", novo: "v2 novo" };
@@ -195,6 +197,19 @@
       : st.ver === "novo" ? `<div class="placeholder"><span class="icon">draw</span><strong>Design novo</strong><div>O v2 novo ainda não existe no app: compare com o v2 atual.</div></div>`
       : `<div class="placeholder"><span class="icon">image_not_supported</span><strong>Sem captura desta tela</strong><div>Para comparar, tire um print no emulador e salve em assets/${st.ver === "v1" ? "v1" : "v2-atual"}/.</div></div>`;
     $("devlabel").textContent = `${VER_NAME[st.ver]} · reprodução navegável`;
+    // v2 atual: onde esta tela e este estado ficam no v2 novo (js/correspondencia.js)
+    if (st.ver === "v2a" && window.CORRESP) {
+      const r = window.CORRESP.resolve(s, st.state);
+      const a = document.createElement("a");
+      a.className = "corresp";
+      if (r.tipo === "removida") { a.textContent = " · no v2 novo: removida"; a.title = r.nota; }
+      else {
+        const n = REG.novo.find((x) => x.id === r.tela);
+        a.textContent = ` · no v2 novo: ${n ? n.title : r.tela} (${(window.STATE_LABELS && STATE_LABELS[r.estado]) || r.estado})`;
+        a.title = r.nota || r.tipo; a.href = "#"; a.onclick = (e) => { e.preventDefault(); st.ver = "novo"; st.screen = r.tela; st.state = r.estado; render(); };
+      }
+      $("devlabel").appendChild(a);
+    }
     fit(); save();
   }
 

@@ -408,14 +408,14 @@ button.list-item:hover { background: color-mix(in srgb, var(--on-surface) 4%, tr
 .section-head .h2 { font: var(--body-s); color: var(--on-surface-variant); }
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
 .grid-auto { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--sp-3); }
-@container app (max-width: 339px) { .grid-2 { grid-template-columns: 1fr; } }
+@container app (max-width: 339px) { .grid-2 { grid-template-columns: minmax(0, 1fr); } }
 @container app (min-width: 840px) { .grid-2.wide-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* Duas colunas em expandido (lista-detalhe) */
-.panes { display: grid; grid-template-columns: 1fr; gap: var(--sp-4); }
+.panes { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
 .panes .pane-detail { display: none; }
 @container app (min-width: 840px) {
-  .panes { grid-template-columns: minmax(320px, 400px) 1fr; align-items: start; }
+  .panes { grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); align-items: start; }
   .panes .pane-detail { display: block; position: sticky; top: 0; }
 }
 
@@ -681,7 +681,7 @@ button.list-item:hover { background: color-mix(in srgb, var(--on-surface) 4%, tr
 .dialog .icon.hero { align-self: center; color: var(--secondary); font-size: 28px; }
 .dialog .h { font: var(--headline-s); text-align: center; }
 .dialog .p { font: var(--body-m); color: var(--on-surface-variant); }
-.dialog .acts { display: flex; justify-content: flex-end; gap: var(--sp-2); }
+.dialog .acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-2); }
 
 /* Snackbar */
 .snackbar {

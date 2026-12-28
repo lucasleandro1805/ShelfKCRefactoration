@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Conferência</title></head><body>
+<!-- Gera docs/correspondencia-v2-novo.md (Markdown no elemento pre#out). Uso: tools/correspondencia.sh -->
+<script src="../js/mock.js?v=3"></script>
+<script src="../js/ui.js?v=3"></script>
+<script src="../js/screens.js?v=3"></script>
+<script src="../js/screens-v1.js?v=3"></script>
+<script src="../js/screens-novo-cartazes.js?v=3"></script>
+<script src="../js/novo/a.js?v=3"></script>
+<script src="../js/novo/b.js?v=3"></script>
+<script src="../js/novo/c.js?v=3"></script>
+<script src="../js/novo/d.js?v=3"></script>
+<script src="../js/screens-v2a.js?v=3"></script>
+<script src="../js/redraw/_api.js?v=3"></script>
+<script src="../js/redraw/inicio.js?v=3"></script>
+<script src="../js/redraw/cartazes.js?v=3"></script>
+<script src="../js/redraw/etiquetas.js?v=3"></script>
+<script src="../js/redraw/auditoria.js?v=3"></script>
+<script src="../js/redraw/esl.js?v=3"></script>
+<script src="../js/redraw/operacoes.js?v=3"></script>
+<script src="../js/inventory.js?v=3"></script>
+<script src="../js/gen-layouts.js?v=3"></script>
+<script src="../js/inventory-stubs.js?v=3"></script>
+<script src="../js/v2a-states.js?v=3"></script>
+<script src="../js/sem-captura.js?v=3"></script>
+<script src="../js/novo-wire.js?v=3"></script>
+<script src="../js/correspondencia.js?v=3"></script>
+<script>
+(function () {
+  const lab = (id) => (window.STATE_LABELS && window.STATE_LABELS[id]) || id;
+  const N = window.REG.novo, V = window.REG.v2a;
+  const title = (id) => (N.find((x) => x.id === id) || {}).title || id;
+  const cnt = {}; let telas = { mapeada: 0, removida: 0 };
+  const rows = [];
+  const groups = [...new Set(V.map((s) => s.group))];
+  for (const g of groups) {
+    rows.push(`\n## ${g}\n`);
+    for (const s of V.filter((x) => x.group === g)) {
+      const sc = window.CORRESP.SCREEN[s.id];
+      if (sc && sc.removida) {
+        telas.removida++; (s.states || ["conteudo"]).forEach(() => (cnt.removida = (cnt.removida || 0) + 1));
+        rows.push(`### ${s.title} (\`${s.id}\`) → removida\n\n${sc.removida}${s.semCaptura ? ` Origem: \`${s.semCaptura.origem}\`.` : ""}\n`);
+        continue;
+      }
+      telas.mapeada++;
+      const base = typeof sc === "string" ? sc : s.id;
+      rows.push(`### ${s.title} (\`${s.id}\`) → ${title(base)} (\`${base}\`)\n\n| Estado no v2 atual | No v2 novo | Tipo | Nota |\n|---|---|---|---|`);
+      for (const st of s.states || ["conteudo"]) {
+        const r = window.CORRESP.resolve(s, st);
+        cnt[r.tipo] = (cnt[r.tipo] || 0) + 1;
+        const dest = r.tipo === "removida" ? "—" : `${r.tela !== base ? title(r.tela) + " · " : ""}${lab(r.estado)} (\`${r.tela}:${r.estado}\`)`;
+        rows.push(`| ${lab(st)} (\`${st}\`) | ${dest} | ${r.tipo} | ${(r.nota || "").replace(/\|/g, "/")} |`);
+      }
+      rows.push("");
+    }
+  }
+  const total = Object.values(cnt).reduce((a, b) => a + b, 0);
+  const md = `# Correspondência v2 atual → v2 novo
+
+Gerado por \`tools/correspondencia.sh\` a partir de \`js/correspondencia.js\`; não edite à mão. A conferência automática (\`tools/check.sh\`, campo \`corresp\`) garante que todo estado do v2 atual aponta para uma tela e um estado que existem no v2 novo, ou para uma remoção registrada.
+
+**Totais:** ${V.length} telas do v2 atual (${telas.mapeada} com equivalente no v2 novo, ${telas.removida} removidas por decisão registrada) e ${total} estados: ${Object.entries(cnt).map(([k, v]) => `${v} ${k}`).join(", ")}. O v2 novo tem ${N.length} telas.
+
+**Tipos:** *igual* (mesmo estado) · *equivalente* (outro nome ou outra tela) · *navegação* (não é estado visual: é a ação que a tela faz, e o v2 novo faz a mesma ação) · *variação* (mesmo desenho com outros dados ou permissões) · *mensagem* (aviso curto sobre o conteúdo) · *removida* (decisão registrada, com o motivo).
+` + rows.join("\n") + "\n";
+  const pre = document.createElement("pre"); pre.id = "out"; pre.textContent = md; document.body.appendChild(pre);
+})();
+</script></body></html>

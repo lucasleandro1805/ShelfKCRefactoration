@@ -339,7 +339,7 @@
     const k = apr ? "apr" : rep ? "rep" : "pend";
     return `<div class="col">
       <div class="card outlined col"><div class="row" style="align-items:flex-start"><div class="grow"><div class="t-title-m">${p.name}</div><div class="t-body-s muted">Cód. ${p.code} · GTIN ${p.gtin}</div></div>${status(k)}</div></div>
-      ${k === "pend" && !noc ? notice("info", "hourglass_top", "Aguardando avaliação", "Enviada em 19/12/2026 às 10:42 por Lucas Leandro. Você recebe o resultado aqui.") : ""}
+      ${k === "pend" && !noc ? notice("info", "hourglass_top", "Aguardando avaliação", "Enviada em 19/12/2026 às 10:42 por Maria Souza. Você recebe o resultado aqui.") : ""}
       ${apr ? `<div class="card filled"><div class="d-kv"><div><small>Preço aprovado</small><span class="price">R$ 29,90</span></div><div><small>Vigência</small><span>17/12/2026 – 20/12/2026</span></div></div></div>` : ""}
       ${apr || rep || noc ? `${sectionHead("Comentário do avaliador")}<div class="card outlined t-body-m ${noc ? "muted" : ""}">${noc ? "Nenhum comentário" : apr ? "Aprovado para giro rápido no fim de semana." : "Estoque acabará antes do vencimento."}</div>` : ""}
       ${sectionHead("Solicitação")}

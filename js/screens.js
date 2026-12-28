@@ -38,6 +38,33 @@
       : st === "offline"
       ? `<div class="notice error">${ic("wifi_off")}<div class="txt"><div class="t1">Sem internet</div><div class="t2">Conecte-se ao Wi-Fi ou aos dados móveis para entrar.</div></div></div>`
       : "";
+    // Ambiente com login da empresa (ADFS/SAML): a página da empresa aparece no lugar do formulário
+    if (/^adfs/.test(st)) {
+      const page = st === "adfsCarregando"
+        ? `<div class="progress-linear" style="border-radius:2px"></div><div class="col" style="gap:10px;padding:16px"><div class="sk line" style="width:50%"></div><div class="sk line" style="width:90%"></div><div class="sk line" style="width:90%"></div><div class="sk line" style="width:40%"></div></div>`
+        : `<div class="col" style="gap:12px;padding:16px"><div class="t-title-m">Entrar na Empresa Exemplo</div>
+            <div class="field"><div class="box">${ic("badge")}<input value="maria.souza" aria-label="Usuário da empresa"></div><label class="floating">Usuário da rede</label></div>
+            <div class="field"><div class="box">${ic("lock")}<input type="password" value="exemplo" aria-label="Senha da empresa"></div><label class="floating">Senha</label></div>
+            <button class="btn filled block" data-state="adfsCarregando" data-toast="Entrando com a conta da empresa">Entrar</button></div>`;
+      const dlg = st === "adfsErro" ? `<div class="overlay center"><div class="dialog" role="alertdialog" aria-labelledby="adfsE">${ic("error", "hero")}<div class="h" id="adfsE">Não foi possível entrar</div>
+          <div class="p">O login da empresa não foi concluído (token de autenticação inválido). Tente de novo; se continuar, fale com o administrador.</div>
+          <div class="acts"><button class="btn text" data-go="problemasAcesso">Problemas ao acessar?</button><button class="btn filled" data-state="adfs">Tentar de novo</button></div></div></div>` : "";
+      return `<div class="app no-nav"><main class="main ln">
+        <div class="ln-ring" aria-hidden="true"></div>
+        <div class="ln-wrap">
+          <div class="ln-top"><button class="chip" data-go="ambiente" aria-label="Ambiente de acesso: empresa">${ic("dns", "s18")}empresa${ic("edit", "s18")}</button></div>
+          <div class="ln-form">
+            <h1 class="ln-title">Vamos<br>começar?</h1>
+            <p class="ln-sub">Este ambiente usa o login da sua empresa. Entre com o usuário e a senha da rede.</p>
+            <div class="card outlined" style="padding:0;overflow:hidden"><div class="row" style="padding:8px 12px;border-bottom:1px solid var(--outline-variant)">${ic("lock", "s18")}<span class="t-body-s muted">adfs.exemplo.com.br</span></div>${page}</div>
+          </div>
+          <div class="ln-ver">v4.0.0</div>
+        </div>${dlg}${overlay}</main></div>`;
+    }
+    const extra = st === "semPermissao"
+      ? `<div class="notice error">${ic("block")}<div class="txt"><div class="t1">Seu usuário não tem acesso ao app</div><div class="t2">Peça ao administrador a permissão de Atividades (MN-APP-ATIVIDADES) e entre de novo.</div></div></div>`
+      : "";
+    const snack = st === "atualizacao" ? `<div class="snackbar" role="status"><span class="grow">Uma atualização do app foi baixada.</span><button class="btn text" data-toast="Reiniciando para instalar a atualização" style="color:var(--inverse-primary)">Reiniciar</button></div>` : "";
     return `<div class="app no-nav"><main class="main ln">
       <div class="ln-ring" aria-hidden="true"></div>
       <div class="ln-wrap">
@@ -45,19 +72,19 @@
         <div class="ln-form">
           <h1 class="ln-title">Vamos<br>começar?</h1>
           <p class="ln-sub">Informe seu e-mail e senha para entrar. Se não conseguir acessar, verifique o ambiente.</p>
-          ${banner}
-          <div class="field pill ${err ? "error" : ""}"><div class="box">${ic("person")}<input value="hml@shelf.com.br" aria-label="E-mail" autocomplete="username"></div><label class="floating">E-mail</label></div>
+          ${banner}${extra}
+          <div class="field pill ${err ? "error" : ""}"><div class="box">${ic("person")}<input value="maria.souza@exemplo.com.br" aria-label="E-mail" autocomplete="username"></div><label class="floating">E-mail</label></div>
           <div class="field pill ${err ? "error" : ""}"><div class="box">${ic("lock")}<input type="password" value="12345678" aria-label="Senha" autocomplete="current-password">${ic("visibility")}</div><label class="floating">Senha</label>
             ${err ? `<div class="support">${ic("error", "s18")} E-mail ou senha incorretos. Confira e tente de novo.</div>` : ""}</div>
           <button class="btn filled lg block ln-go" data-go="loja" ${st === "offline" ? "disabled" : ""}>${loading ? `<span class="spinner" style="width:20px;height:20px;border-width:3px;border-color:rgba(255,255,255,.4);border-top-color:#fff"></span>Entrando…` : "Entrar"}</button>
         </div>
         <div class="ln-ver">v4.0.0</div>
-      </div>${overlay}</main></div>`;
+      </div>${snack}${overlay}</main></div>`;
   };
 
   add({
     id: "login", group: "Acesso", title: "Login",
-    states: ["conteudo", "carregando", "erro", "offline", "sessaoExpirada"],
+    states: ["conteudo", "carregando", "erro", "offline", "sessaoExpirada", "semPermissao", "atualizacao", "adfs", "adfsCarregando", "adfsErro"],
     v1: { img: "assets/v1/login.png", cls: "view/login/LoginActivity" },
     v2atual: { img: "assets/v2-atual/login.png", cls: "v2.pricefy.ui.activities.login.LoginActivity" },
     render: (ctx) => loginNovo(ctx),
@@ -66,6 +93,9 @@
       "O botão de ambiente mostra o nome do ambiente em uso e abre o popup para digitar outro.",
       "Erro de senha aparece no próprio campo; sem internet, o botão fica desabilitado e o motivo aparece acima.",
       "Em tablet o formulário fica centralizado com largura máxima, sem esticar.",
+      "Ambiente com login da empresa (ADFS): a página da empresa aparece no lugar do formulário, com o endereço visível; token inválido mostra o erro com Tentar de novo.",
+      "Usuário sem a permissão de Atividades: o v2 atual não mostrava nada; o v2 novo explica o motivo.",
+      "Atualização do app baixada em segundo plano: aviso com Reiniciar, como no v2 atual.",
     ],
   });
 
@@ -276,8 +306,8 @@
     render: (ctx) => {
       const body = `<div class="content" style="max-width:640px">
         <div class="card" style="display:flex;gap:16px;align-items:center">
-          <span class="avatar" style="width:56px;height:56px;font:var(--title-l)">LL</span>
-          <div class="grow"><div class="t-title-m">Lucas Leandro</div><div class="muted">hml@shelf.com.br</div></div>
+          <span class="avatar" style="width:56px;height:56px;font:var(--title-l)">MS</span>
+          <div class="grow"><div class="t-title-m">Maria Souza</div><div class="muted">maria.souza@exemplo.com.br</div></div>
         </div>
         <div class="list">
           ${listItem({ icon: "storefront", t1: "Loja", t2: ctx.store, trail: "Trocar", accent: true, go: "loja" })}
@@ -301,7 +331,7 @@
 
   add({
     id: "impressoras", group: "Impressão", title: "Conexões de impressora",
-    states: ["conteudo", "buscando", "semImpressora", "btDesligado", "semPermissao", "falha"],
+    states: ["conteudo", "buscando", "semImpressora", "btDesligado", "semPermissao", "falha", "manual", "manualErro"],
     v1: { cls: "priceAudit/termic/MobilePrintersConnectActivity · SearchPrintersActivity · ManualPrinterConnectActivity" },
     v2atual: { cls: "As mesmas 3 telas do v1 + PrinterSelectorDialog" },
     render: (ctx) => {
@@ -338,7 +368,7 @@
               ${listItem({ tile: "print", tone: "neutral", t1: "Zebra ZQ310", t2: "Usada em 02/12", trail: ic("more_vert") })}
             </div>
             ${nearby}
-            <button class="btn outlined block">${ic("add")}Adicionar por endereço ou IP</button>
+            <button class="btn outlined block" data-state="manual">${ic("add")}Adicionar por endereço ou IP</button>
           </div>
           <div class="pane-detail">
             <div class="card filled col" style="gap:12px">
@@ -350,7 +380,15 @@
           </div>
         </div>
       </div>`;
-      return scaffold({ ...ctx, printer: st === "conteudo" ? "ok" : "off" }, { top: topBar(ctx, { title: "Impressoras", subtitle: ctx.store, back: "etiquetas" }), body });
+      const me = st === "manualErro";
+      const manual = st === "manual" || me ? `<div class="overlay"><div class="sheet" role="dialog" aria-labelledby="impM"><div class="handle"></div><div class="sheet-title" id="impM">Adicionar impressora</div>
+          <div class="sheet-body">
+            <div class="t-body-m muted">Informe um apelido e o endereço Bluetooth (MAC) ou IP da impressora. O endereço fica na etiqueta embaixo dela.</div>
+            <div class="field ${me ? "error" : ""}"><div class="box">${ic("label")}<input value="${me ? "" : "Balcão frios"}" aria-label="Apelido"></div><label class="floating">Apelido</label>${me ? `<div class="support">${ic("error", "s18")} Insira um apelido</div>` : ""}</div>
+            <div class="field ${me ? "error" : ""}"><div class="box">${ic("bluetooth")}<input value="${me ? "AC:3F:A4:11" : "AC:3F:A4:11:9C:02"}" aria-label="Endereço MAC ou IP"></div><label class="floating">Endereço MAC ou IP</label>${me ? `<div class="support">${ic("error", "s18")} Insira um endereço MAC (AA:BB:CC:DD:EE:FF) ou IP válido</div>` : ""}</div>
+            <div class="row" style="justify-content:flex-end"><button class="btn text" data-state="conteudo">Cancelar</button><button class="btn filled" data-state="${me ? "manualErro" : "buscando"}" data-toast="${me ? "Corrija os campos destacados" : "Conectando à impressora…"}">Adicionar</button></div>
+          </div></div></div>` : "";
+      return scaffold({ ...ctx, printer: st === "conteudo" ? "ok" : "off" }, { top: topBar(ctx, { title: "Impressoras", subtitle: ctx.store, back: "etiquetas" }), body: body + manual });
     },
     notes: [
       "Substitui 3 telas e 2 diálogos do app antigo por uma só, aberta pela ação de impressora do topo de qualquer tela que imprime.",
@@ -375,7 +413,7 @@
   window.SCREENS_BY_ID = Object.fromEntries(S.map((s) => [s.id, s]));
   window.STATE_LABELS = {
     conteudo: "Conteúdo", carregando: "Carregando", vazio: "Vazio", erro: "Erro", offline: "Sem internet",
-    semImpressora: "Sem impressora", sessaoExpirada: "Sessão expirada", atualizando: "Convertendo dados",
+    semImpressora: "Sem impressora", sessaoExpirada: "Sessão expirada", adfs: "Login da empresa (ADFS)", adfsCarregando: "ADFS carregando", adfsErro: "Token ADFS inválido", atualizacao: "Atualização baixada", manual: "Adicionar por endereço", manualErro: "Endereço inválido", erroPremissa: "Erro ao carregar a premissa", atualizando: "Convertendo dados",
     todosTipos: "Todos os tipos de campo", tecladoAberto: "Teclado aberto", auditoria: "Fluxo de auditoria", download: "Só download", salvar: "Só salvar", semConfigPagina: "Sem configuração de página",
     buscando: "Buscando", btDesligado: "Bluetooth desligado", semPermissao: "Sem permissão", falha: "Falha ao conectar",
   };

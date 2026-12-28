@@ -3,7 +3,7 @@
  * Mesmos dados nas três para comparar a mesma situação lado a lado.
  */
 window.MOCK = {
-  user: { name: "Lucas Leandro", email: "hml@shelf.com.br", initials: "LL" },
+  user: { name: "Maria Souza", email: "maria.souza@exemplo.com.br", initials: "MS" },
   flag: "Shelf",
   environment: { code: "DEMO", name: "Pricefy-Hml" },
   version: { v1: "3.3.0", v2a: "3.3.1", novo: "4.0.0" },

@@ -440,7 +440,7 @@
         ${nErr ? notice("error", "error", `Houve ${nErr} erros nesta sessão`, "Reassocie para tentar de novo só as etiquetas com erro.", st === "reassociando" ? `<button class="btn filled" disabled>${spin}Reassociando…</button>` : `<button class="btn filled" data-go="eslHistorico" data-toast="Associando novamente. Ao terminar, verifique o histórico.">${ic("refresh")}Reassociar ${nErr}</button>`) : ""}
         <div class="t-body-s muted">${dis ? "4 etiquetas desassociadas" : "4 etiquetas"}</div>
         <div class="list">${items}</div></div>`;
-      return scaffold(ctx, { top: topBar(ctx, { title: dis ? "Desassociação - Revisão" : errs ? "Associação - Busca" : "Fila de processo", subtitle: errs || dis ? "Lucas Leandro · hoje, 09:15" : "Sessão atual", back: "back" }),
+      return scaffold(ctx, { top: topBar(ctx, { title: dis ? "Desassociação - Revisão" : errs ? "Associação - Busca" : "Fila de processo", subtitle: errs || dis ? "Maria Souza · hoje, 09:15" : "Sessão atual", back: "back" }),
         body: byState(ctx, body, { loading: "list", empty: emptyState({ icon: "filter_alt_off", title: "Nada neste filtro", text: "Escolha outro filtro para ver as etiquetas da sessão." }), error: { text: "Não foi possível carregar as etiquetas desta sessão. Tente de novo." } }) });
     },
     notes: ["Abas Todos/Sucesso/Erro viram chips de filtro com contagem.", "Bloco de erros com \"Reassociar\" só quando a sessão tem erros (aberta pelo histórico); pelos leitores, não aparece.",
@@ -453,7 +453,7 @@
     render: (ctx) => {
       const st = ctx.state;
       const ses = [["Associação - Leitor ESL", 12, 0, "Hoje, 10:42"], ["Associação - Busca", 5, 2, "Hoje, 09:15"], ["Desassociação - Revisão", 3, 0, "Ontem, 17:30"], ["Multiassociação - Template", 4, 0, "Ontem, 16:02"], ["Reassociação - Pendências", 1, 1, "16/12, 08:11"]];
-      const list = (st === "soErros" ? ses.filter((x) => x[2]) : ses).map(([d, n, e, w]) => listItem({ tile: d.startsWith("Desassoc") ? "link_off" : "add_link", tone: d.startsWith("Desassoc") ? "error" : "", t1: d, t2: `${n} etiquetas · ${d.split(" - ")[0].toLowerCase()}`, t3: `Lucas Leandro · ${w}`,
+      const list = (st === "soErros" ? ses.filter((x) => x[2]) : ses).map(([d, n, e, w]) => listItem({ tile: d.startsWith("Desassoc") ? "link_off" : "add_link", tone: d.startsWith("Desassoc") ? "error" : "", t1: d, t2: `${n} etiquetas · ${d.split(" - ")[0].toLowerCase()}`, t3: `Maria Souza · ${w}`,
         trail: `${e ? `<span class="status err">${e === 1 ? "1 erro" : `${e} erros`}</span>` : ""}${ic("chevron_right")}`, go: "eslExplorador" })).join("");
       const body = `<div class="content" style="max-width:860px">
         <div class="chips"><button class="chip ${st !== "soErros" ? "on" : ""}">Todas 128</button><button class="chip ${st === "soErros" ? "on" : ""}">Com erro 2</button></div>

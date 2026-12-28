@@ -25,10 +25,11 @@
 <script src="../js/v2a-states.js?v=3"></script>
 <script src="../js/sem-captura.js?v=3"></script>
 <script src="../js/novo-wire.js?v=3"></script>
+<script src="../js/correspondencia.js?v=3"></script>
 <script>
 (function () {
   const q = new URLSearchParams(location.search), only = (q.get("ids") || "").split(",").filter(Boolean);
-  const out = { renders: 0, errors: [], brokenLinks: [], banners: [], unclickable: [], dupIds: [], semCaptura: [], screens: 0 };
+  const out = { renders: 0, errors: [], brokenLinks: [], banners: [], unclickable: [], dupIds: [], semCaptura: [], corresp: [], screens: 0 };
   for (const v of ["v1", "v2a", "novo"]) {
     const L = window.REG[v], ids = new Set(L.map((s) => s.id)), seen = {};
     for (const s of L) {
@@ -53,7 +54,17 @@
       }
     }
   }
-  ["errors", "brokenLinks", "banners", "unclickable", "semCaptura"].forEach((k) => (out[k] = [...new Set(out[k])]));
+  // correspondência v2 atual → v2 novo: todo estado tem destino existente ou remoção registrada
+  if (window.CORRESP) for (const s of window.REG.v2a) {
+    if (only.length && !only.includes(s.id)) continue;
+    for (const st of s.states || ["conteudo"]) {
+      const r = window.CORRESP.resolve(s, st);
+      if (r.tipo === "removida") continue;
+      const n = r.tela && window.REG.novo.find((x) => x.id === r.tela);
+      if (r.tipo === "sem destino" || !n || !(n.states || ["conteudo"]).includes(r.estado)) out.corresp.push("v2a:" + s.id + ":" + st + " → " + (r.tela || "?") + ":" + (r.estado || "?") + (r.tipo === "sem destino" ? " (" + r.nota + ")" : " (destino inexistente)"));
+    }
+  }
+  ["errors", "brokenLinks", "banners", "unclickable", "semCaptura", "corresp"].forEach((k) => (out[k] = [...new Set(out[k])]));
   const pre = document.createElement("pre"); pre.id = "out"; pre.textContent = JSON.stringify(out, null, 1); document.body.appendChild(pre);
 })();
 </script></body></html>

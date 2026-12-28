@@ -54,14 +54,16 @@
 
   /* ---------- Novo cartaz: ler ou buscar ---------- */
   add({
-    id: "buscaCartaz", group: "Cartazes", title: "Novo cartaz (ler ou buscar)", states: ["conteudo", "carregando", "vazio", "offline", "semPermissao"],
+    id: "buscaCartaz", group: "Cartazes", title: "Novo cartaz (ler ou buscar)", states: ["conteudo", "carregando", "vazio", "offline", "semPermissao", "erroPremissa"],
     cls: "Substitui ReadEanPosterActivityMLKit + ProductPosterSearchActivity (v1 e v2 atual)",
     render: (ctx) => {
       const cam = ctx.state === "semPermissao"
         ? `<div class="notice">${ic("no_photography")}<div class="txt"><div class="t1">Permita o uso da câmera</div><div class="t2">Para ler o código de barras. Você também pode buscar pelo nome abaixo.</div><div class="act"><button class="btn filled">Permitir</button></div></div></div>`
         : `<div class="scanner" data-go="cartazDinamica" style="cursor:pointer;max-height:220px;width:100%"><div class="frame"></div><div class="laser"></div>
             <div class="tools"><button class="icon-btn" aria-label="Lanterna">${ic("flashlight_on")}</button></div><div class="hint">Aponte para o código de barras · toque para simular</div></div>`;
-      const results = ctx.state === "carregando"
+      const results = ctx.state === "erroPremissa"
+        ? `<div class="notice error">${ic("cloud_alert")}<div class="txt"><div class="t1">Não foi possível baixar as dinâmicas de cartaz</div><div class="t2">Sem elas não dá para montar o cartaz. Confira a conexão e tente de novo.</div><div class="act"><button class="btn filled" data-state="conteudo" data-toast="Dinâmicas carregadas">Tentar de novo</button><button class="btn text" data-toast="Erro HTTP 500 ao baixar a premissa de cartazes">Detalhes</button></div></div></div>`
+        : ctx.state === "carregando"
         ? `<div class="notice info">${ic("downloading")}<div class="txt"><div class="t1">Baixando produtos da loja · 62%</div><div class="t2">Só na primeira vez. Depois a busca funciona até sem internet.</div><div class="progress-linear" style="margin-top:8px"></div></div></div>`
         : ctx.state === "vazio"
         ? emptyState({ icon: "search_off", title: "Nenhum produto encontrado", text: "Confira o código ou tente parte do nome, por exemplo \"arroz 5kg\".", fill: false })
@@ -78,7 +80,7 @@
         </div></div>`;
       return scaffold(ctx, { top: topBar(ctx, { title: "Novo cartaz", subtitle: "Ler ou buscar produto", back: "cartazes" }), body });
     },
-    notes: ["Câmera e busca na mesma tela: some a escolha entre leitor e busca manual (parâmetro PRIORIZA_BUSCA_MANUAL_SHELF só decide qual vem em foco).", "Produto inativo ou bloqueado: mesmo aviso do v1, com a ação de voltar à busca."],
+    notes: ["Câmera e busca na mesma tela: some a escolha entre leitor e busca manual (parâmetro PRIORIZA_BUSCA_MANUAL_SHELF só decide qual vem em foco).", "Produto inativo ou bloqueado: mesmo aviso do v1, com a ação de voltar à busca.", "A premissa e as dinâmicas de cartaz vêm do repositório antes de qualquer leitura, venha a tela de onde vier; se não carregarem, aparece o erro com Tentar de novo (corrige o bug P3 do v2 atual, que ficava em Carregando para sempre)."],
   });
 
   /* ---------- Editor em etapas ---------- */
